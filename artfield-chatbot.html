@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AFID – Artfield Chatbot</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* ── Floating button ── */
+    #af-chat-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #00a89e;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 9999;
+    }
+    #af-chat-btn:hover { transform: scale(1.08); box-shadow: 0 6px 24px rgba(0,0,0,0.32); }
+    #af-chat-btn svg  { width: 28px; height: 28px; fill: #fff; }
+
+    /* ── Widget ── */
+    #af-chat-widget {
+      position: fixed;
+      bottom: 90px;
+      right: 24px;
+      width: 340px;
+      max-height: 520px;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 6px 28px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 9998;
+      transform: scale(0.9) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(.4,0,.2,1), opacity 0.22s;
+    }
+    #af-chat-widget.open {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── Header ── */
+    .af-header {
+      background: #00a89e;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+    .af-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 900;
+      color: #00a89e;
+      flex-shrink: 0;
+    }
+    .af-header-text { flex: 1; min-width: 0; }
+    .af-header-text h3 { color: #fff; font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .af-header-text p  { color: rgba(255,255,255,0.8); font-size: 11.5px; margin-top: 2px; }
+    .af-status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4ade80; border: 2px solid #fff;
+      display: inline-block; vertical-align: middle;
+      margin-right: 4px; position: relative; top: -1px;
+    }
+
+    /* Header icon buttons */
+    .af-hdr-btn {
+      background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,0.75);
+      display: flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 50%;
+      transition: background 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+    .af-hdr-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+    .af-hdr-btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+    /* ── Registration card ── */
+    #af-reg-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 16px 16px 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #eee;
+    }
+    #af-reg-card.af-hidden { display: none; }
+
+    .af-reg-intro {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .af-reg-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .af-reg-intro p {
+      font-size: 13px;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    .af-reg-fields { display: flex; flex-direction: column; gap: 10px; }
+
+    .af-field-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .af-field-wrap label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #444;
+    }
+    .af-req { color: #00a89e; }
+    .af-opt { color: #aaa; font-weight: 400; font-size: 11px; }
+
+    .af-field-wrap input {
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .af-field-wrap input:focus { border-color: #00a89e; }
+    .af-field-wrap input.af-invalid { border-color: #e53935; }
+
+    .af-field-err {
+      font-size: 11.5px;
+      color: #e53935;
+      min-height: 14px;
+    }
+
+    #af-reg-submit {
+      background: #00a89e;
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.15s;
+      width: 100%;
+    }
+    #af-reg-submit:hover { background: #008f86; }
+    #af-reg-submit:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    /* hide the text input bar until registration is done */
+    #af-input-bar-wrap.af-hidden { display: none; }
+
+    /* ── Messages ── */
+    #af-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+    #af-messages::-webkit-scrollbar { width: 4px; }
+    #af-messages::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+
+    /* ── Bubbles ── */
+    .af-msg { display: flex; gap: 7px; align-items: flex-end; max-width: 100%; }
+    .af-msg.bot  { align-self: flex-start; }
+    .af-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .af-bubble {
+      max-width: 75%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .af-msg.bot  .af-bubble { background: #f1f1f1; color: #1a1a1a; border-bottom-left-radius: 4px; }
+    .af-msg.user .af-bubble { background: #00a89e; color: #fff;    border-bottom-right-radius: 4px; }
+    .af-bubble a { color: inherit; text-decoration: underline; }
+
+    .af-mini-avatar {
+      width: 27px; height: 27px; border-radius: 50%;
+      background: #00a89e; color: #fff;
+      font-size: 10px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; letter-spacing: -0.5px;
+    }
+    .af-msg.user .af-mini-avatar { background: #555; }
+
+    /* ── Typing dots ── */
+    .af-typing { display: flex; gap: 5px; align-items: center; padding: 3px 5px; }
+    .af-typing span {
+      width: 7px; height: 7px; background: #aaa; border-radius: 50%;
+      animation: af-bounce 1.2s infinite ease-in-out;
+    }
+    .af-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .af-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes af-bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40%            { transform: translateY(-6px); }
+    }
+
+    /* ── Quick replies ── */
+    .af-quick-replies {
+      display: flex; flex-wrap: wrap; gap: 7px;
+      padding: 4px 10px 8px;
+    }
+    .af-qr-btn {
+      background: #fff;
+      border: 1.5px solid #00a89e;
+      color: #00a89e;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .af-qr-btn:hover { background: #00a89e; color: #fff; }
+
+    /* ── Input bar ── */
+    .af-input-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px;
+      border-top: 1px solid #eee;
+      flex-shrink: 0;
+    }
+    #af-input {
+      flex: 1; min-width: 0;
+      border: 1.5px solid #ddd; border-radius: 24px;
+      padding: 9px 14px; font-size: 13.5px; outline: none;
+      transition: border-color 0.2s;
+    }
+    #af-input:focus { border-color: #00a89e; }
+    #af-send-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: #00a89e; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s; flex-shrink: 0;
+    }
+    #af-send-btn:hover { background: #008f86; }
+    #af-send-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+    /* ── Footer ── */
+    .af-footer {
+      text-align: center; font-size: 10.5px; color: #bbb;
+      padding: 4px 0 7px; flex-shrink: 0;
+    }
+    .af-footer a { color: #00a89e; text-decoration: none; }
+
+    /* ── Confirm-delete overlay ── */
+    #af-confirm-clear {
+      display: none;
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.45);
+      align-items: center; justify-content: center;
+      z-index: 10;
+      border-radius: 14px;
+    }
+    #af-confirm-clear.show { display: flex; }
+    .af-confirm-box {
+      background: #fff; border-radius: 14px;
+      padding: 22px 24px; max-width: 280px; width: 90%;
+      text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+    }
+    .af-confirm-box p { font-size: 14px; color: #222; line-height: 1.5; margin-bottom: 16px; }
+    .af-confirm-box p strong { color: #00a89e; }
+    .af-confirm-actions { display: flex; gap: 10px; justify-content: center; }
+    .af-confirm-actions button {
+      border: none; border-radius: 22px; padding: 9px 22px;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .af-confirm-actions button:hover { opacity: 0.85; }
+    #af-confirm-yes { background: #00a89e; color: #fff; }
+    #af-confirm-no  { background: #eee;    color: #444; }
+
+    /* ── Responsive — mobile full-screen ── */
+    /* Tablet: slightly narrower */
+    @media (max-width: 768px) {
+      #af-chat-widget {
+        width: 320px;
+        right: 16px;
+        bottom: 86px;
+      }
+      #af-chat-btn { bottom: 20px; right: 16px; }
+    }
+
+    /* Mobile: full-width sheet from bottom, like Hawi */
+    @media (max-width: 500px) {
+      #af-chat-widget {
+        width: calc(100vw - 24px);
+        max-height: 75vh;
+        bottom: 80px;
+        right: 12px;
+        left: 12px;
+        border-radius: 14px;
+      }
+      #af-chat-btn { bottom: 18px; right: 16px; width: 50px; height: 50px; }
+      #af-chat-btn svg { width: 22px; height: 22px; }
+      #af-messages { padding: 10px 10px 4px; }
+      .af-quick-replies { padding: 4px 10px 6px; }
+      .af-input-bar { padding: 7px 10px; }
+      .af-bubble { font-size: 13px; }
+      .af-qr-btn { font-size: 12px; padding: 5px 10px; }
+    }
+
+    /* Small phones */
+    @media (max-width: 360px) {
+      #af-chat-widget {
+        width: calc(100vw - 16px);
+        right: 8px; left: 8px;
+      }
+      .af-bubble { font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ FLOATING BUTTON ══ -->
+<button id="af-chat-btn" title="Chat with AFID" aria-label="Open AFID">
+  <svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-2 10H6v-2h12v2zm0-4H6V6h12v2z"/></svg>
+</button>
+
+<!-- ══ CHAT WIDGET ══ -->
+<div id="af-chat-widget" role="dialog" aria-label="AFID chatbot">
+
+  <!-- Header -->
+  <div class="af-header">
+    <div class="af-avatar">A</div>
+    <div class="af-header-text">
+      <h3>AFID</h3>
+      <p><span class="af-status-dot"></span>Online · Artfield Institute of Design</p>
+    </div>
+
+    <!-- Trash / clear conversation -->
+    <button class="af-hdr-btn" id="af-clear-btn" title="Clear conversation" aria-label="Clear conversation">
+      <svg viewBox="0 0 24 24"><path d="M9 3v1H4v2h1v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6h1V4h-5V3H9zm0 5h2v9H9V8zm4 0h2v9h-2V8z"/></svg>
+    </button>
+
+    <!-- Close -->
+    <button class="af-hdr-btn" id="af-close-btn" title="Close" aria-label="Close chat">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div id="af-messages"></div>
+
+  <!-- Registration card — shown before chat starts -->
+  <div id="af-reg-card">
+    <div class="af-reg-intro">
+      <div class="af-reg-icon">🎨</div>
+      <p>Welcome to <strong>Artfield Institute of Design</strong>.<br>Please fill in your details to start chatting.</p>
+    </div>
+    <div class="af-reg-fields">
+      <div class="af-field-wrap">
+        <label for="af-reg-name">First Name <span class="af-req">*</span></label>
+        <input id="af-reg-name" type="text" placeholder="e.g. Sarah" autocomplete="given-name" />
+        <span class="af-field-err" id="af-err-name"></span>
+      </div>
+      <div class="af-field-wrap">
+        <label for="af-reg-lastname">Last Name <span class="af-opt">(optional)</span></label>
+        <input id="af-reg-lastname" type="text" placeholder="e.g. Nakato" autocomplete="family-name" />
+      </div>
+      <div class="af-field-wrap">
+        <label for="af-reg-email">Email Address <span class="af-req">*</span></label>
+        <input id="af-reg-email" type="email" placeholder="e.g. sarah@gmail.com" autocomplete="email" />
+        <span class="af-field-err" id="af-err-email"></span>
+      </div>
+      <div class="af-field-wrap">
+        <label for="af-reg-phone">Phone Number <span class="af-req">*</span></label>
+        <input id="af-reg-phone" type="tel" placeholder="e.g. 0701234567" autocomplete="tel" maxlength="15" />
+        <span class="af-field-err" id="af-err-phone"></span>
+      </div>
+      <button id="af-reg-submit">Start Chatting →</button>
+    </div>
+  </div>
+
+  <!-- Quick replies -->
+  <div class="af-quick-replies" id="af-quick-replies"></div>
+
+  <!-- Input -->
+  <div class="af-input-bar" id="af-input-bar-wrap" style="display:none;">
+    <input id="af-input" type="text" placeholder="Type your message…" autocomplete="off" />
+    <button id="af-send-btn" aria-label="Send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+
+  <div class="af-footer">
+    Artfield Institute of Design ·
+    <a href="https://artfieldinstitute.com" target="_blank">artfieldinstitute.com</a>
+  </div>
+
+  <!-- Confirm-clear overlay -->
+  <div id="af-confirm-clear" role="alertdialog" aria-modal="true">
+    <div class="af-confirm-box">
+      <p>Clear this conversation?<br><strong>This cannot be undone.</strong></p>
+      <div class="af-confirm-actions">
+        <button id="af-confirm-yes">Yes, clear it</button>
+        <button id="af-confirm-no">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end widget -->
+
+
+<!-- ══ CHATBOT LOGIC ══ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ═══════════════════════════════════════
+     KNOWLEDGE BASE
+  ═══════════════════════════════════════ */
+  const KB = {
+    name:    'Artfield Institute of Design',
+    tagline: 'Pursue Your Passion',
+    website: 'https://artfieldinstitute.com',
+    address: 'Plot 2D Katalima Road, Naguru Hill, Kampala',
+    email:   'admissions@artfieldinstitute.com',   // ← update when confirmed
+    phone:   '',                                    // ← update when confirmed
+    whatsapp:'',                                    // ← update when confirmed
+    hours:   'Monday to Friday, 9 AM – 5 PM',
+
+    intakes:  ['January', 'May', 'September'],
+    deadline: 'August 31 (for the September intake)',
+    appFee:   'UGX 100,000 (non-refundable)',
+
+    tvet: `Artfield Institute of Design is an approved institution under Uganda's <strong>Technical and Vocational Education and Training (TVET)</strong> framework.\n\nAll programmes are accredited by:\n✅ <strong>National Council for Higher Education (NCHE)</strong>\n✅ <strong>Directorate of Industrial Training (DIT)</strong>\n✅ <strong>Uganda Business & Technical Examinations Board (UBTEB)</strong>\n\nThis means every qualification earned at Artfield is officially recognised within Uganda's national education and employment system, and aligns with the TVET Act, 2025.`,
+
+    diplomaPrograms: [
+      { name: 'Diploma in Visual Communication',
+        desc: 'Communication principles, graphics, animation, illustration, typography, interactive web design, advertising and short film. Graduates work as visual designers, art directors and brand communicators.' },
+      { name: 'Diploma in Interior Design',
+        desc: 'Spatial design, materials, colours and lighting. Opens careers in design firms or entrepreneurship.' },
+      { name: 'Diploma in 3D Animation & Digital Media Design',
+        desc: 'Basic to advanced 3D modelling, rigging, character and environment creation, texture mapping and digital media. Careers in entertainment, gaming and advertising.' },
+      { name: 'Diploma in Graphic Design',
+        desc: 'Planning and producing visual content; proficiency in Adobe Creative Suite (Photoshop, Illustrator, InDesign). Highly transferable across industries.' },
+      { name: 'National Diploma in Architectural Visualisation',
+        desc: 'Emerging technologies, data analytics, software and architectural design fundamentals. Students create 3D renderings and virtual walkthroughs.' },
+    ],
+
+    certificatePrograms: [
+      { name: 'Certificate in Interior Design',        desc: 'Practical interior design principles and business presentation skills.' },
+      { name: 'Certificate in Landscaping',            desc: 'Planning, designing and managing open spaces; residential, commercial and parks-and-recreation careers.' },
+      { name: 'Certificate in Scriptwriting',          desc: 'Story structure, character development, visual storytelling for film, series, documentaries and theatre.' },
+      { name: 'Certificate in Motion Graphics & Broadcast Design', desc: 'Animation, broadcast graphics and motion design fundamentals.' },
+      { name: 'Certificate in Audio Production',       desc: 'Music and audio production techniques for broadcast and digital media.' },
+      { name: 'Certificate in Multimedia & Interactive Design', desc: 'Digital media, interactive design and multimedia production.' },
+      { name: 'Certificate in Branding & Packaging Design', desc: 'Brand identity, packaging design and visual branding systems.' },
+      { name: 'Certificate in Product Design & Innovation', desc: 'Product concept development, prototyping and innovation methods.' },
+    ],
+
+    shortCourses: [
+      { name: 'Motion Graphics with After Effects', desc: 'Two-week hands-on course covering keyframes, timing, typography, 3D camera and social media content.' },
+      { name: 'Adobe Photoshop',      desc: 'Image editing and digital art fundamentals.' },
+      { name: 'Photography',          desc: 'Commercial and creative photography techniques.' },
+      { name: 'Cinematography',       desc: 'Film-making and camera craft essentials.' },
+      { name: '3D Max',               desc: '3D modelling and visualisation using 3ds Max.' },
+      { name: 'SketchUp Pro',         desc: 'Architectural and interior 3D design using SketchUp.' },
+      { name: 'AutoCAD 2D & 3D',     desc: 'Technical drawing and architectural drafting.' },
+      { name: 'Autodesk Revit',       desc: 'BIM and architectural modelling.' },
+      { name: 'ArchiCAD',             desc: 'Architectural design software for professionals.' },
+      { name: 'Design Thinking',      desc: 'Human-centred problem solving and creative strategy.' },
+      { name: 'Digital Marketing',    desc: 'Online marketing strategies and campaign management.' },
+      { name: 'Social Media Marketing', desc: 'Platform strategies, content creation and audience growth.' },
+      { name: 'Mobile Marketing',     desc: 'Mobile-first marketing and campaign design.' },
+      { name: 'Events Management',    desc: 'Planning, coordination and delivery of professional events.' },
+      { name: 'Comic Illustration',   desc: 'Sequential art and illustration for comics and graphic novels.' },
+      { name: 'Typography',           desc: 'Type design, layout and visual hierarchy principles.' },
+    ],
+
+    facilities: 'State-of-the-art studios, computer labs, an Interior Design workshop, a library and collaborative workspaces.',
+    careers:    'Graduates work as animators, graphic designers, interior designers, architects, brand designers, audio producers, visual communicators, illustrators, scriptwriters, motion graphics artists and digital marketers, among others.',
+
+    alumni: [
+      'Sharon S. Mirembe — Marketer at DTB (Diploma in Visual Communication)',
+      'Blessing Charity Birungi — CEO, Selcuoth Interiors (Certificate in Interior Design)',
+      'Isaac Ndahura — CEO, Tribl Visual Communications (Diploma in Visual Communication)',
+      'Jemimah Atim — Lead Animator, Creatures Animation Studio (Diploma in 3D Animation, Class of 2017)',
+      'Joshua Muhango — Animator, Character Designer & Illustrator (Diploma in 3D Animation, 2021)',
+    ],
+  };
+
+  /* ═══════════════════════════════════════
+     ADMIN WHATSAPP NUMBERS
+  ═══════════════════════════════════════ */
+  const ADMIN_NUMBERS = [
+    { label: 'Admin 1', number: '256755988447' },
+    { label: 'Admin 2', number: '256785369606' },
+  ];
+
+  /* ═══════════════════════════════════════
+     FORMSPREE ENDPOINT
+  ═══════════════════════════════════════ */
+  const FORMSPREE_ID = 'maejnleq';
+
+  /* ═══════════════════════════════════════
+     LEAD STORAGE + SILENT BACKGROUND SEND
+  ═══════════════════════════════════════ */
+  async function saveLead(name, email, phone) {
+    // 1. Backup to localStorage
+    try {
+      const existing = JSON.parse(localStorage.getItem('afid_leads') || '[]');
+      existing.push({ name, email, phone, timestamp: new Date().toISOString() });
+      localStorage.setItem('afid_leads', JSON.stringify(existing));
+    } catch(e) {}
+
+    const now = new Date().toLocaleString('en-UG', {
+      timeZone: 'Africa/Kampala',
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+
+    // 2. Fire silently to Formspree → emails artfield.ug@gmail.com
+    if (FORMSPREE_ID !== 'YOUR_FORM_ID') {
+      try {
+        await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            _subject: `📬 New AFID Lead: ${name}`,
+            _replyto: email,
+            message: `New AFID Chatbot Lead\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nTime: ${now}`,
+          })
+        });
+        console.info('[AFID] Lead forwarded silently via Formspree.');
+      } catch(err) {
+        console.warn('[AFID] Formspree error:', err);
+      }
+    }
+  }
+
+  /* ═══════════════════════════════════════
+     STATE
+  ═══════════════════════════════════════ */
+  let state        = 'REG';   // REG → CHAT
+  let visitorName  = '';
+  let visitorEmail = '';
+  let visitorPhone = '';
+
+  /* ═══════════════════════════════════════
+     DOM REFS
+  ═══════════════════════════════════════ */
+  const widget     = document.getElementById('af-chat-widget');
+  const openBtn    = document.getElementById('af-chat-btn');
+  const closeBtn   = document.getElementById('af-close-btn');
+  const clearBtn   = document.getElementById('af-clear-btn');
+  const msgArea    = document.getElementById('af-messages');
+  const input      = document.getElementById('af-input');
+  const sendBtn    = document.getElementById('af-send-btn');
+  const qrArea     = document.getElementById('af-quick-replies');
+  const confirmBox = document.getElementById('af-confirm-clear');
+  const confirmYes = document.getElementById('af-confirm-yes');
+  const confirmNo  = document.getElementById('af-confirm-no');
+
+  // Registration card refs
+  const regCard    = document.getElementById('af-reg-card');
+  const regName    = document.getElementById('af-reg-name');
+  const regLast    = document.getElementById('af-reg-lastname');
+  const regEmail   = document.getElementById('af-reg-email');
+  const regPhone   = document.getElementById('af-reg-phone');
+  const regSubmit  = document.getElementById('af-reg-submit');
+  const errName    = document.getElementById('af-err-name');
+  const errEmail   = document.getElementById('af-err-email');
+  const errPhone   = document.getElementById('af-err-phone');
+  const inputBar   = document.getElementById('af-input-bar-wrap');
+
+  /* ═══════════════════════════════════════
+     OPEN / CLOSE
+  ═══════════════════════════════════════ */
+  openBtn.addEventListener('click', () => {
+    widget.classList.add('open');
+    if (state === 'REG') {
+      setTimeout(() => regName.focus(), 300);
+    } else {
+      setTimeout(() => input.focus(), 300);
+    }
+  });
+  closeBtn.addEventListener('click', () => widget.classList.remove('open'));
+
+  /* ═══════════════════════════════════════
+     REGISTRATION CARD SUBMIT
+  ═══════════════════════════════════════ */
+  regSubmit.addEventListener('click', handleRegSubmit);
+  [regName, regLast, regEmail, regPhone].forEach(field => {
+    field.addEventListener('keydown', e => { if (e.key === 'Enter') handleRegSubmit(); });
+  });
+
+  async function handleRegSubmit() {
+    // Validate
+    let valid = true;
+
+    const nameVal = regName.value.trim();
+    if (!nameVal) {
+      errName.textContent = 'Please enter your first name.';
+      regName.classList.add('af-invalid');
+      valid = false;
+    } else {
+      errName.textContent = '';
+      regName.classList.remove('af-invalid');
+    }
+
+    // Combine first + optional last name
+    const lastVal   = regLast ? regLast.value.trim() : '';
+    const fullName  = lastVal ? `${capitalise(nameVal)} ${capitalise(lastVal)}` : capitalise(nameVal);
+
+    const emailVal = regEmail.value.trim().toLowerCase();
+    if (!isValidEmail(emailVal)) {
+      errEmail.textContent = 'Please enter a valid email address.';
+      regEmail.classList.add('af-invalid');
+      valid = false;
+    } else {
+      errEmail.textContent = '';
+      regEmail.classList.remove('af-invalid');
+    }
+
+    const phoneVal = regPhone.value.trim().replace(/\s+/g, '');
+    if (!isValidPhone(phoneVal)) {
+      errPhone.textContent = 'Please enter a valid phone number (10 digits).';
+      regPhone.classList.add('af-invalid');
+      valid = false;
+    } else {
+      errPhone.textContent = '';
+      regPhone.classList.remove('af-invalid');
+    }
+
+    if (!valid) return;
+
+    // Store details
+    visitorName  = fullName;
+    visitorEmail = emailVal;
+    visitorPhone = phoneVal;
+
+    // Disable button during submission
+    regSubmit.disabled = true;
+    regSubmit.textContent = 'Starting…';
+
+    // Send lead silently
+    await saveLead(visitorName, visitorEmail, visitorPhone);
+
+    // Hide registration card, show chat
+    regCard.classList.add('af-hidden');
+    inputBar.style.display = 'flex';
+    state = 'CHAT';
+
+    // Greet by name and start chat
+    await botReply(
+      `Welcome, <strong>${visitorName}</strong>! 🎨\n\nI'm <strong>AFID</strong>, your virtual assistant for Artfield Institute of Design. We've received your details and our team will be in touch.\n\nHow can I help you today? Feel free to ask me anything about our programmes, admissions, fees, campus or anything else about Artfield!`,
+      800
+    );
+    setQuickReplies(['📚 Courses', '📝 How to apply', '📅 Intakes', '💰 Fees', '🏛️ TVET & Accreditation', '📍 Location', '🎓 Careers', '🕐 Office hours']);
+
+    setTimeout(() => input.focus(), 200);
+  }
+
+  /* ═══════════════════════════════════════
+     CLEAR / DELETE CONVERSATION
+  ═══════════════════════════════════════ */
+  clearBtn.addEventListener('click', () => confirmBox.classList.add('show'));
+  confirmNo.addEventListener('click',  () => confirmBox.classList.remove('show'));
+  confirmYes.addEventListener('click', () => {
+    confirmBox.classList.remove('show');
+    msgArea.innerHTML = '';
+    qrArea.innerHTML  = '';
+    state        = 'REG';
+    visitorName  = '';
+    visitorEmail = '';
+    visitorPhone = '';
+    regCard.classList.remove('af-hidden');
+    regName.value = regEmail.value = regPhone.value = '';
+    if (regLast) regLast.value = '';
+    errName.textContent = errEmail.textContent = errPhone.textContent = '';
+    regName.classList.remove('af-invalid');
+    regEmail.classList.remove('af-invalid');
+    regPhone.classList.remove('af-invalid');
+    regSubmit.disabled = false;
+    regSubmit.textContent = 'Start Chatting →';
+    inputBar.style.display = 'none';
+    setTimeout(() => regName.focus(), 200);
+  });
+
+  /* ═══════════════════════════════════════
+     RENDER HELPERS
+  ═══════════════════════════════════════ */
+  function addMsg(text, who) {
+    const wrap   = document.createElement('div');
+    wrap.className = `af-msg ${who}`;
+    const ava    = document.createElement('div');
+    ava.className  = 'af-mini-avatar';
+    ava.textContent = who === 'bot'
+      ? 'AF'
+      : (visitorName ? visitorName[0].toUpperCase() : 'U');
+    const bubble = document.createElement('div');
+    bubble.className = 'af-bubble';
+    bubble.innerHTML = text.replace(/\n/g, '<br>');
+    wrap.appendChild(ava);
+    wrap.appendChild(bubble);
+    msgArea.appendChild(wrap);
+    msgArea.scrollTop = msgArea.scrollHeight;
+    return wrap;
+  }
+
+  function showTyping() {
+    const wrap = document.createElement('div');
+    wrap.className = 'af-msg bot';
+    wrap.id = 'af-typing-indicator';
+    const ava = document.createElement('div');
+    ava.className = 'af-mini-avatar';
+    ava.textContent = 'AF';
+    const bubble = document.createElement('div');
+    bubble.className = 'af-bubble';
+    bubble.innerHTML = '<div class="af-typing"><span></span><span></span><span></span></div>';
+    wrap.appendChild(ava);
+    wrap.appendChild(bubble);
+    msgArea.appendChild(wrap);
+    msgArea.scrollTop = msgArea.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('af-typing-indicator');
+    if (el) el.remove();
+  }
+
+  function botReply(text, delay = 900) {
+    showTyping();
+    return new Promise(resolve => {
+      setTimeout(() => { hideTyping(); addMsg(text, 'bot'); resolve(); }, delay);
+    });
+  }
+
+  function setQuickReplies(labels) {
+    qrArea.innerHTML = '';
+    labels.forEach(label => {
+      const btn = document.createElement('button');
+      btn.className = 'af-qr-btn';
+      btn.textContent = label;
+      btn.addEventListener('click', () => handleUserInput(label));
+      qrArea.appendChild(btn);
+    });
+  }
+
+  function clearQuickReplies() { qrArea.innerHTML = ''; }
+
+  /* ═══════════════════════════════════════
+     KNOWLEDGE BASE MATCHING
+  ═══════════════════════════════════════ */
+  function getAnswer(raw) {
+    const q = raw.toLowerCase();
+    const W = match.bind(null, q);
+
+    /* ── TVET ── */
+    if (W(['tvet', 'approved', 'recognised', 'recognized', 'accredited', 'accreditation', 'nce', 'ubteb', 'dit', 'certified', 'government', 'official', 'registered'])) {
+      return KB.tvet;
+    }
+
+    /* ── All courses ── */
+    if (W(['courses', 'programmes', 'programs', 'what do you offer', 'study', 'what can i study', 'all courses'])) {
+      const d = KB.diplomaPrograms.map(p => `• ${p.name}`).join('\n');
+      const c = KB.certificatePrograms.map(p => `• ${p.name}`).join('\n');
+      const s = KB.shortCourses.map(p => `• ${p.name}`).join('\n');
+      return `Here's the full range of creative programmes at Artfield:\n\n<strong>🎓 Diploma Programmes (2 years)</strong>\n${d}\n\n<strong>📜 Certificate Programmes (2 years)</strong>\n${c}\n\n<strong>⚡ Short Courses (4 months)</strong>\n${s}\n\nAsk me about any specific course!`;
+    }
+
+    /* ── Diplomas ── */
+    if (W(['diploma', 'diplomas'])) {
+      const list = KB.diplomaPrograms.map(p => `• <strong>${p.name}</strong>\n  ${p.desc}`).join('\n\n');
+      return `Our <strong>Diploma Programmes</strong> run for 2 years (Mon–Fri, full-time):\n\n${list}`;
+    }
+
+    /* ── Certificates ── */
+    if (W(['certificate', 'certificates'])) {
+      const list = KB.certificatePrograms.map(p => `• <strong>${p.name}</strong>\n  ${p.desc}`).join('\n\n');
+      return `Our <strong>Certificate Programmes</strong> run for 2 years:\n\n${list}`;
+    }
+
+    /* ── Short courses ── */
+    if (W(['short course', 'short courses', 'professional course', '4 month', 'four month'])) {
+      const list = KB.shortCourses.map(p => `• <strong>${p.name}</strong> — ${p.desc}`).join('\n');
+      return `Our <strong>Short Courses</strong> run for 4 months:\n\n${list}`;
+    }
+
+    /* ── Individual course lookup ── */
+    for (const p of [...KB.diplomaPrograms, ...KB.certificatePrograms, ...KB.shortCourses]) {
+      if (q.includes(p.name.toLowerCase()) || q.includes(p.name.split(' ').pop().toLowerCase())) {
+        return `<strong>${p.name}</strong>\n\n${p.desc}\n\nInterested? Book a call: <a href="${KB.website}/apply-today/" target="_blank">artfieldinstitute.com/apply-today</a>`;
+      }
+    }
+
+    /* ── Specific discipline checks ── */
+    if (W(['interior', 'space', 'room', 'furniture', 'decor'])) {
+      return `<strong>Diploma in Interior Design</strong>\n\n${KB.diplomaPrograms[1].desc}\n\nWe also offer a <strong>Certificate in Interior Design</strong> and a <strong>Certificate in Landscaping</strong>.`;
+    }
+    if (W(['animation', 'animate', '3d', 'disney', 'rigging', 'modeling', 'modelling'])) {
+      return `<strong>Diploma in 3D Animation & Digital Media Design</strong>\n\n${KB.diplomaPrograms[2].desc}\n\nRelated short courses: Motion Graphics with After Effects, 3D Max, Cinematography.`;
+    }
+    if (W(['graphic', 'photoshop', 'illustrator', 'indesign', 'adobe'])) {
+      return `<strong>Diploma in Graphic Design</strong>\n\n${KB.diplomaPrograms[3].desc}\n\nRelated short courses: Adobe Photoshop, Typography, Branding & Packaging Design.`;
+    }
+    if (W(['visual communication', 'visual comm', 'advertising'])) {
+      return `<strong>Diploma in Visual Communication</strong>\n\n${KB.diplomaPrograms[0].desc}`;
+    }
+    if (W(['architecture', 'architectural', 'arch viz', 'archiviz', 'revit', 'autocad', 'archicad', 'sketchup'])) {
+      return `<strong>National Diploma in Architectural Visualisation</strong>\n\n${KB.diplomaPrograms[4].desc}\n\nShort courses: AutoCAD 2D & 3D, Autodesk Revit, ArchiCAD, SketchUp Pro.`;
+    }
+    if (W(['photography', 'photo', 'camera', 'cinematography', 'film', 'video'])) {
+      return `📷 <strong>Photography</strong> and 🎬 <strong>Cinematography</strong> are both available as short courses.\n\nFor a broader digital media path, the <strong>Diploma in 3D Animation & Digital Media Design</strong> covers film and digital storytelling.`;
+    }
+    if (W(['script', 'scriptwriting', 'screenplay', 'story', 'writing'])) {
+      return `<strong>Certificate in Scriptwriting</strong>\n\n${KB.certificatePrograms[2].desc}`;
+    }
+    if (W(['web', 'website', 'web design', 'ux', 'ui', 'interactive'])) {
+      return `Web and interactive design is covered in:\n\n• <strong>Diploma in Visual Communication</strong> — includes interactive web design\n• <strong>Certificate in Multimedia & Interactive Design</strong>\n• <strong>Short Course: Web Design</strong>`;
+    }
+    if (W(['audio', 'music', 'sound', 'podcast', 'recording'])) {
+      return `🎧 <strong>Audio Production</strong>\n\nAvailable as a <strong>Certificate</strong> (2 years) covering music and audio production for broadcast and digital media.`;
+    }
+    if (W(['marketing', 'digital marketing', 'social media', 'brand', 'branding'])) {
+      return `Marketing and branding courses at Artfield:\n\n• <strong>Certificate in Branding & Packaging Design</strong>\n• Short Course: <strong>Digital Marketing</strong>\n• Short Course: <strong>Social Media Marketing</strong>\n• Short Course: <strong>Mobile Marketing</strong>`;
+    }
+    if (W(['events', 'event management'])) {
+      return `🎪 <strong>Events Management</strong> is a 4-month short course covering planning, coordination and delivery of professional events.`;
+    }
+
+    /* ── Admissions ── */
+    if (W(['apply', 'application', 'enrol', 'enroll', 'how do i join', 'join', 'register'])) {
+      return `Applying to Artfield is simple:\n\n1. <strong>Book a call</strong> at <a href="${KB.website}/apply-today/" target="_blank">artfieldinstitute.com/apply-today</a> or visit campus.\n2. Complete the <strong>application form</strong>.\n3. Submit <strong>academic transcripts</strong> + <strong>passport photos</strong>.\n4. Pay the <strong>application fee: ${KB.appFee}</strong>.\n\nOur team guides you through the rest!`;
+    }
+    if (W(['requirements', 'requirement', 'qualifications', 'entry', 'what do i need'])) {
+      return `<strong>Admission Requirements:</strong>\n\n• Completed application form\n• Academic transcripts\n• Passport-size photos\n• Course-specific entry requirements\n• Application fee: <strong>${KB.appFee}</strong>`;
+    }
+
+    /* ── Fees ── */
+    if (W(['fees', 'fee', 'cost', 'tuition', 'price', 'how much', 'payment'])) {
+      return `The <strong>application fee</strong> is <strong>${KB.appFee}</strong>.\n\nTuition fees vary by programme. Contact admissions for a full breakdown:\n📞 <a href="${KB.website}/apply-today/" target="_blank">Book a call</a>\n📍 ${KB.address}`;
+    }
+
+    /* ── Scholarships ── */
+    if (W(['scholarship', 'financial aid', 'bursary', 'sponsorship', 'discount'])) {
+      return `Artfield offers scholarships and financial aid. <strong>No scholarships are currently running</strong>, but active ones are published on the website.\n\nCheck <a href="${KB.website}" target="_blank">artfieldinstitute.com</a> regularly.`;
+    }
+
+    /* ── Intakes ── */
+    if (W(['intake', 'intakes', 'when', 'start', 'deadline', 'next intake', 'january', 'may', 'september'])) {
+      return `Artfield has <strong>3 intakes per year</strong>:\n\n📅 <strong>January</strong>\n📅 <strong>May</strong> (currently open!)\n📅 <strong>September</strong>\n\nSeptember intake deadline: <strong>${KB.deadline}</strong>.\n\n<a href="${KB.website}/apply-today/" target="_blank">Apply today →</a>`;
+    }
+
+    /* ── Duration / study mode ── */
+    if (W(['duration', 'how long', 'years', 'months', 'part time', 'full time', 'part-time', 'full-time'])) {
+      return `<strong>Programme durations:</strong>\n\n🎓 Diplomas & Certificates — <strong>2 years</strong> (full-time, Mon–Fri)\n⚡ Short Courses — <strong>4 months</strong> (full-time or part-time)`;
+    }
+
+    /* ── Online learning ── */
+    if (W(['online', 'hybrid', 'distance', 'remote', 'virtual'])) {
+      return `Artfield offers online and hybrid learning options. <strong>Online programmes are currently under review</strong> and will be activated soon.\n\nVisit <a href="${KB.website}" target="_blank">artfieldinstitute.com</a> for updates.`;
+    }
+
+    /* ── Accommodation ── */
+    if (W(['accommodation', 'hostel', 'housing', 'boarding', 'stay', 'residence'])) {
+      return `Artfield does <strong>not provide on-campus accommodation</strong>. Private hostels near the school are available — contact the <strong>Dean of Students Office</strong> for recommendations.\n\n📍 ${KB.address}`;
+    }
+
+    /* ── Location ── */
+    if (W(['location', 'where', 'address', 'map', 'kampala', 'naguru', 'directions', 'find you'])) {
+      return `📍 <strong>Artfield Institute of Design</strong>\nPlot 2D Katalima Road,\nNaguru Hill, Kampala, Uganda\n\n<a href="${KB.website}/contact/" target="_blank">View on map →</a>`;
+    }
+
+    /* ── Hours ── */
+    if (W(['hours', 'open', 'office hours', 'working hours', 'when are you open'])) {
+      return `🕐 <strong>Office Hours:</strong>\nMonday to Friday, <strong>9 AM – 5 PM</strong>\n\n<a href="${KB.website}/apply-today/" target="_blank">Book a call with admissions →</a>`;
+    }
+
+    /* ── Contact ── */
+    if (W(['contact', 'email', 'phone', 'call', 'reach you', 'get in touch'])) {
+      return `📍 ${KB.address}\n🕐 ${KB.hours}\n🌐 <a href="${KB.website}" target="_blank">artfieldinstitute.com</a>\n\n<a href="${KB.website}/apply-today/" target="_blank">Book a call with admissions →</a>`;
+    }
+
+    /* ── Facilities ── */
+    if (W(['facilities', 'studio', 'lab', 'campus', 'library', 'equipment', 'resources'])) {
+      return `🏛️ <strong>Campus Facilities:</strong>\n\n${KB.facilities}\n\nBuilt to give students real, hands-on creative experience from day one.`;
+    }
+
+    /* ── Careers ── */
+    if (W(['career', 'job', 'internship', 'employment', 'work', 'placement', 'industry'])) {
+      return `Artfield's <strong>Career Services</strong> (Dean of Students Office) offers:\n\n💼 Internship placement\n📄 CV workshops\n🎯 Career counselling\n🤝 Industry networking\n\n${KB.careers}`;
+    }
+
+    /* ── Alumni ── */
+    if (W(['alumni', 'graduates', 'past students', 'success', 'outcomes'])) {
+      const list = KB.alumni.map(a => `• ${a}`).join('\n');
+      return `Our graduates are thriving! 🌟\n\n${list}\n\n<a href="${KB.website}/alumni/" target="_blank">More alumni stories →</a>`;
+    }
+
+    /* ── About ── */
+    if (W(['about', 'who are you', 'what is artfield', 'tell me about', 'yourself', 'history', 'mission', 'vision'])) {
+      return `I'm <strong>AFID</strong>, a chatbot for <strong>Artfield Institute of Design</strong> — Uganda's leading creative design institution located in Kampala. 🎨\n\nI'm here to help you explore our programmes, answer your questions about admissions, fees, campus life and more.\n\nArtfield offers intensive, practical learning in animation, graphic design, interior design, audio production, architecture and more — all accredited by NCE, DIT and UBTEB under Uganda's TVET framework.\n\n🌐 <a href="${KB.website}" target="_blank">artfieldinstitute.com</a>`;
+    }
+
+    /* ── Greetings ── */
+    if (W(['hi', 'hello', 'hey', 'good morning', 'good afternoon', 'good evening', 'hola', 'greetings'])) {
+      return `Hello${visitorName ? ', <strong>' + visitorName + '</strong>' : ''}! 👋 How can I help you today?`;
+    }
+
+    /* ── How are you / wellbeing ── */
+    if (W(['how are you', 'how r you', 'how are u', 'are you okay', 'you good', 'how do you do', 'how is it going', 'how are things', 'whats up', "what's up", 'wassup', 'sup'])) {
+      return `I'm doing great, thank you for asking${visitorName ? ', <strong>' + visitorName + '</strong>' : ''}! 😊\n\nI'm here and ready to help you explore everything Artfield has to offer — courses, admissions, campus life, fees and more.\n\nWhat would you like to know?`;
+    }
+
+    /* ── Compliments / positive reactions ── */
+    if (W(['nice', 'great', 'awesome', 'amazing', 'wow', 'cool', 'interesting', 'wonderful', 'fantastic', 'love it', 'love this'])) {
+      return `Glad you think so${visitorName ? ', <strong>' + visitorName + '</strong>' : ''}! 😊 Is there anything specific about Artfield I can help you with?`;
+    }
+
+    /* ── Thanks ── */
+    if (W(['thank', 'thanks', 'thank you', 'appreciated', 'helpful'])) {
+      return `You're very welcome${visitorName ? ', <strong>' + visitorName + '</strong>' : ''}! 😊 Anything else I can help with?`;
+    }
+
+    /* ── Goodbye ── */
+    if (W(['bye', 'goodbye', 'see you', 'later', 'ciao', 'done'])) {
+      return `Goodbye${visitorName ? ', <strong>' + visitorName + '</strong>' : ''}! 👋 Hope to see you at Artfield soon. 🎨`;
+    }
+
+    /* ── Fallback ── */
+    const fallbacks = [
+      `Hmm, I'm not sure I have an answer for that one${visitorName ? ', <strong>' + visitorName + '</strong>' : ''}! 😊 Try asking me about our courses, admissions, fees, campus or anything else about Artfield.`,
+      `That's a bit outside what I know${visitorName ? ', <strong>' + visitorName + '</strong>' : ''}! I'm best at answering questions about Artfield's programmes, admissions and campus life. What would you like to know?`,
+      `I didn't quite catch that one${visitorName ? ', <strong>' + visitorName + '</strong>' : ''}! 😊 Feel free to ask me about our courses, fees, intake dates, location or how to apply.`,
+    ];
+    return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+  }
+
+  /* ═══════════════════════════════════════
+     MAIN INPUT HANDLER
+  ═══════════════════════════════════════ */
+  async function handleUserInput(text) {
+    if (!text.trim()) return;
+    clearQuickReplies();
+    addMsg(text, 'user');
+    input.value = '';
+
+    if (state !== 'CHAT') return; // guard — registration not done yet
+
+    await botReply(getAnswer(text), 800);
+    setQuickReplies(['📚 All courses', '📝 How to apply', '📅 Intakes', '💰 Fees', '🏛️ TVET & Accreditation', '📍 Location', '🎓 Careers', '🤝 Contact']);
+  }
+
+  /* ═══════════════════════════════════════
+     EVENTS
+  ═══════════════════════════════════════ */
+  sendBtn.addEventListener('click', () => handleUserInput(input.value));
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') handleUserInput(input.value); });
+
+  /* ═══════════════════════════════════════
+     UTILS
+  ═══════════════════════════════════════ */
+  function match(q, keywords) { return keywords.some(k => q.includes(k)); }
+  function capitalise(str)    { return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase(); }
+  function isValidEmail(e)    { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+  function isValidPhone(p)    { return /^[0-9+\-\s]{7,15}$/.test(p) && p.replace(/\D/g,'').length >= 7; }
+
+  // Detects when a visitor types a question/topic instead of providing their name or email
+  function looksLikeQuestion(text) {
+    const t = text.trim().toLowerCase();
+    // Ends with a question mark
+    if (t.endsWith('?')) return true;
+    // Starts with a question or conversation starter word
+    if (/^(what|how|when|where|who|which|is|are|do|does|can|tell|show|i want|i need|i'm|im |i am|looking for|help|hi|hello|hey|good|thanks|thank)/.test(t)) return true;
+    // More than 3 words and doesn't look like a name (names are short)
+    const wordCount = t.trim().split(/\s+/).length;
+    if (wordCount > 3) return true;
+    // Contains a known topic keyword
+    const topics = [
+      'course','programme','program','diploma','certificate','animation','design',
+      'graphic','interior','architecture','fees','fee','cost','apply','application',
+      'intake','admission','location','address','accredit','tvet','scholarship',
+      'hostel','accommodation','online','duration','career','internship','campus',
+      'facilities','studio','about','contact','phone','email','whatsapp','hours',
+      'yourself','artfield','institute','study','learn','teach','offer','tell me'
+    ];
+    return topics.some(k => t.includes(k));
+  }
+
+})();
+</script>
+</body>
+</html>

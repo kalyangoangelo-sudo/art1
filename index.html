@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artfield Institute of Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Barlow', 'Segoe UI', Arial, sans-serif; color: #fff; overflow-x: hidden; background: #0d0d0d; }
+    a { text-decoration: none; color: inherit; }
+
+    :root {
+      --teal:       #00a89e;
+      --teal-dark:  #007f77;
+      --orange:     #f26522;
+      --orange-dk:  #d4511a;
+      --ann-h:      44px;
+      --nav-h:      76px;
+    }
+
+    /* =========================================================
+       ANNOUNCEMENT BAR — Logo.PNG as textured bg
+    ========================================================= */
+    #ann-bar {
+      position: fixed; top: 0; left: 0; width: 100%;
+      height: var(--ann-h); z-index: 1100;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 500; letter-spacing: .4px;    
+      overflow: hidden; color: #fff;
+      transition: height .3s, opacity .3s;
+      background:
+        linear-gradient(rgba(0,168,158,.9), rgba(0,168,158,.9)),
+        url('../Logo.PNG') center / cover no-repeat;
+    }
+    #ann-bar.gone { height: 0; opacity: 0; pointer-events: none; }
+    .ann-inner { display: flex; align-items: center; gap: 12px; padding: 0 52px 0 16px; white-space: nowrap; }
+    .ann-badge {
+      background: #fff; color: var(--teal); font-size: 10px; font-weight: 800;
+      padding: 2px 9px; border-radius: 3px; letter-spacing: 1px;
+      text-transform: uppercase; flex-shrink: 0;
+    }
+    .ann-cta { color: #fff; font-weight: 700; text-decoration: underline; flex-shrink: 0; transition: opacity .2s; }
+    .ann-cta:hover { opacity: .75; }
+    #ann-close {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #fff; font-size: 18px;
+      cursor: pointer; opacity: .7; padding: 4px 6px; transition: opacity .2s;
+    }
+    #ann-close:hover { opacity: 1; }
+
+    /* =========================================================
+       NAVBAR
+    ========================================================= */
+    #navbar {
+      position: fixed; top: var(--ann-h); left: 0; width: 100%;
+      height: var(--nav-h); z-index: 1000;
+      transition: top .3s, background .3s, box-shadow .3s;
+    }
+    #navbar.at-top   { background: transparent; }
+    #navbar.scrolled { background: rgba(13,13,13,.96); box-shadow: 0 2px 20px rgba(0,0,0,.4); }
+    #navbar.no-ann   { top: 0; }
+
+    .nav-inner {
+      max-width: 1400px; margin: 0 auto; height: 100%;
+      display: flex; align-items: center; padding: 0 36px; gap: 32px;
+    }
+
+    /* Logo with image */
+    .nav-logo { flex-shrink: 0; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo img.logo-mark { height: 42px; width: auto; }
+    .nav-logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .logo-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px; font-weight: 900; color: #fff; letter-spacing: .5px;
+    }
+    .logo-sub {
+      font-size: 9px; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; color: rgba(255,255,255,.6); margin-top: 1px;
+    }
+
+    /* Desktop nav links */
+    .nav-links {
+      flex: 1; display: flex; align-items: center;
+      justify-content: center; list-style: none; gap: 0; height: 100%;
+    }
+    .nav-item { position: relative; height: 100%; display: flex; align-items: center; }
+    .nav-link {
+      display: flex; align-items: center; gap: 4px;
+      padding: 0 15px; height: 100%;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: rgba(255,255,255,.85);
+      cursor: pointer; white-space: nowrap;
+      background: none; border: none;
+      position: relative; transition: color .2s;
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: 0; left: 15px; right: 15px;
+      height: 3px; background: var(--teal);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .22s; border-radius: 2px 2px 0 0;
+    }
+    .nav-link:hover::after, .nav-item.active > .nav-link::after { transform: scaleX(1); }
+    .nav-arrow { font-size: 9px; transition: transform .2s; opacity: .6; }
+    .nav-item.open > .nav-link .nav-arrow { transform: rotate(180deg); }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute; top: 100%; left: 0; min-width: 220px;
+      background: #111; border-top: 3px solid var(--teal);
+      border-radius: 0 0 8px 8px; box-shadow: 0 10px 36px rgba(0,0,0,.5);
+      list-style: none; padding: 6px 0;
+      opacity: 0; transform: translateY(-6px); pointer-events: none;
+      transition: opacity .2s, transform .2s; z-index: 999;
+    }
+    .nav-item.open > .dropdown { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .dropdown li a {
+      display: block; padding: 11px 20px;
+      font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 500;
+      letter-spacing: .4px; color: rgba(255,255,255,.7);
+      transition: background .15s, color .15s; white-space: nowrap;
+    }
+    .dropdown li a:hover { background: rgba(255,255,255,.06); color: #fff; }
+
+    /* ---- CTA buttons — color-swap on hover ---- */
+    .nav-actions { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+
+    .btn-apply {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--teal); color: #fff; border: 2px solid var(--teal);
+      padding: 0 24px; height: 44px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer; white-space: nowrap;
+      transition: background .25s, color .25s;
+    }
+    .btn-apply:hover { background: transparent; color: var(--teal); }
+
+    .btn-book {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #fff; color: #0d0d0d; border: 2px solid #fff;
+      padding: 0 20px; height: 44px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer; white-space: nowrap;
+      transition: background .25s, color .25s;
+    }
+    .btn-book:hover { background: transparent; color: #fff; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none; flex-direction: column; justify-content: center;
+      align-items: center; width: 40px; height: 40px;
+      background: none; border: none; cursor: pointer;
+      gap: 5px; flex-shrink: 0; margin-left: 8px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      border-radius: 2px; background: #fff; transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* =========================================================
+       MOBILE MENU
+    ========================================================= */
+    #mobile-menu {
+      display: none; position: fixed; left: 0; width: 100%;
+      top: calc(var(--ann-h) + var(--nav-h));
+      background: #0d0d0d; z-index: 999;
+      overflow-y: auto; max-height: calc(100vh - var(--nav-h));
+      box-shadow: 0 8px 32px rgba(0,0,0,.5);
+      transform: translateY(-8px); opacity: 0; pointer-events: none;
+      transition: transform .28s, opacity .28s;
+    }
+    #mobile-menu.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .mob-list { list-style: none; padding: 8px 0 16px; }
+    .mob-item { border-bottom: 1px solid rgba(255,255,255,.08); }
+    .mob-link {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 15px 24px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: rgba(255,255,255,.8);
+      cursor: pointer; background: none; border: none; width: 100%;
+      text-align: left; text-decoration: none; transition: color .15s;
+    }
+    .mob-link:hover { color: #fff; }
+    .mob-chevron { font-size: 10px; transition: transform .25s; opacity: .5; }
+    .mob-item.open > .mob-link .mob-chevron { transform: rotate(180deg); }
+    .mob-sub {
+      list-style: none; max-height: 0; overflow: hidden;
+      transition: max-height .28s; background: rgba(255,255,255,.03);
+    }
+    .mob-sub.open { max-height: 500px; }
+    .mob-sub li a {
+      display: block; padding: 11px 24px 11px 40px;
+      font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 500;
+      letter-spacing: .4px; color: rgba(255,255,255,.55);
+      transition: color .15s, background .15s;
+    }
+    .mob-sub li a:hover { color: #fff; background: rgba(255,255,255,.05); }
+    .mob-cta-wrap { padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 10px; }
+    .btn-apply-mob {
+      display: block; width: 100%; text-align: center;
+      background: var(--teal); color: #fff; border: 2px solid var(--teal);
+      padding: 13px 22px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; text-decoration: none; transition: background .25s, color .25s;
+    }
+    .btn-apply-mob:hover { background: transparent; color: var(--teal); }
+    .btn-book-mob {
+      display: block; width: 100%; text-align: center;
+      background: #fff; color: #0d0d0d; border: 2px solid #fff;
+      padding: 13px 22px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; text-decoration: none; transition: background .25s, color .25s;
+    }
+    .btn-book-mob:hover { background: transparent; color: #fff; }
+
+    /* =========================================================
+       HERO
+    ========================================================= */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      /* lighter overlay — text visible, bg shows through */
+      background:
+        linear-gradient(rgba(0,30,28,.58) 0%, rgba(0,50,46,.42) 60%, rgba(0,20,18,.68) 100%),
+        linear-gradient(135deg, #003d38 0%, #005c55 45%, #002e2a 100%);
+      background-size: cover; background-position: center;
+    }
+    .hero-bg::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.35) 100%);
+    }
+
+    .hero-content {
+      position: relative; z-index: 1;
+      padding: calc(var(--ann-h) + var(--nav-h) + 52px) 48px 72px;
+      max-width: 860px; margin: 0 auto; text-align: center; width: 100%;
+    }
+
+    /* Barlow Condensed — the ARTFX-style impact headline font */
+    .hero-h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(28px, 4vw, 54px);
+      font-weight: 900; line-height: 1.1; letter-spacing: .5px;
+      text-transform: uppercase; color: #fff; margin-bottom: 22px;
+      text-shadow: 0 2px 20px rgba(0,0,0,.5);
+    }
+    .hero-h1 .hl { color: var(--teal); }
+
+    .hero-sub {
+      font-family: 'Barlow', sans-serif;
+      font-size: clamp(13px, 1.2vw, 15px);
+      font-weight: 400; color: rgba(255,255,255,.8);
+      letter-spacing: .4px; line-height: 1.65;
+      max-width: 480px; margin: 0 auto 32px;
+      text-shadow: 0 1px 8px rgba(0,0,0,.4);
+    }
+
+    /* Hero CTA buttons — same color-swap */
+    .hero-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    .hero-btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--teal); color: #fff; border: 2px solid var(--teal);
+      padding: 13px 32px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; text-decoration: none; transition: background .25s, color .25s;
+    }
+    .hero-btn-primary:hover { background: transparent; color: var(--teal); }
+
+    .hero-btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.65);
+      padding: 13px 28px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; text-decoration: none; transition: background .25s, color .25s, border-color .25s;
+    }
+    .hero-btn-secondary:hover { background: #fff; color: #0d0d0d; border-color: #fff; }
+
+    /* Stats strip */
+    .hero-stats {
+      display: flex; align-items: center; justify-content: center;
+      gap: 48px; margin-top: 48px; padding-top: 28px;
+      border-top: 1px solid rgba(255,255,255,.18); flex-wrap: wrap;
+    }
+    .hero-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .stat-icon { font-size: 20px; }
+    .stat-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px; font-weight: 900; color: #fff;
+      letter-spacing: -.5px; line-height: 1;
+      text-shadow: 0 2px 10px rgba(0,0,0,.4);
+    }
+    .stat-label {
+      font-family: 'Barlow', sans-serif;
+      font-size: 10px; color: rgba(255,255,255,.6);
+      letter-spacing: 1.2px; text-transform: uppercase;
+    }
+
+    /* =========================================================
+       CHATBOT
+    ========================================================= */
+    #af-chat-btn {
+      position: fixed; bottom: 28px; right: 28px;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #ffffff; border: 2px solid #e0e0e0;
+      cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s, box-shadow .2s, background .25s; z-index: 9999;
+      overflow: hidden;
+    }
+    #af-chat-btn:hover { transform: scale(1.08); background: #f5f5f5; box-shadow: 0 6px 28px rgba(0,0,0,0.25); }
+    #af-chat-btn img { width: 36px; height: 36px; object-fit: contain; }
+
+    #af-chat-widget {
+      position: fixed; bottom: 96px; right: 28px;
+      width: 348px; max-height: 540px; border-radius: 12px;
+      background: #fff; box-shadow: 0 8px 40px rgba(0,0,0,.22);
+      display: flex; flex-direction: column; overflow: hidden; z-index: 9998;
+      transform: scale(0.9) translateY(16px); opacity: 0; pointer-events: none;
+      transition: transform .22s cubic-bezier(.4,0,.2,1), opacity .22s;
+    }
+    #af-chat-widget.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+
+    .af-header {
+      background: #0d0d0d; padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .af-avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .af-avatar img { width: 28px; height: 28px; object-fit: contain; }
+    .af-header-text { flex: 1; min-width: 0; }
+    .af-header-text h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      color: #fff; font-size: 15px; font-weight: 800; letter-spacing: .5px;
+      line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .af-header-text p { color: rgba(255,255,255,.55); font-size: 11px; margin-top: 2px; }
+    .af-status-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
+      border: 2px solid #0d0d0d;
+      display: inline-block; vertical-align: middle; margin-right: 4px; position: relative; top: -1px;
+    }
+    .af-hdr-btn {
+      background: none; border: none; cursor: pointer; color: rgba(255,255,255,.5);
+      display: flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 50%;
+      transition: background .15s, color .15s; flex-shrink: 0;
+    }
+    .af-hdr-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .af-hdr-btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+    #af-reg-card {
+      display: flex; flex-direction: column;
+      padding: 16px 16px 12px; flex-shrink: 0; border-bottom: 1px solid #eee;
+    }
+    #af-reg-card.af-hidden { display: none; }
+    .af-reg-intro { margin-bottom: 14px; }
+    .af-reg-intro p {
+      font-family: 'Barlow', sans-serif; font-size: 13px; color: #333; line-height: 1.55;
+    }
+    .af-reg-fields { display: flex; flex-direction: column; gap: 10px; }
+    .af-field-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .af-field-wrap input {
+      border: 1.5px solid #ddd; border-radius: 6px; padding: 10px 13px;
+      font-family: 'Barlow', sans-serif; font-size: 13.5px; outline: none;
+      transition: border-color .2s; width: 100%;
+    }
+    .af-field-wrap input:focus { border-color: var(--teal); }
+    .af-field-wrap input.af-invalid { border-color: #e53935; }
+    .af-field-err { font-size: 11px; color: #e53935; min-height: 14px; }
+
+    /* Submit — color-swap */
+    #af-reg-submit {
+      background: var(--teal); color: #fff; border: 2px solid var(--teal);
+      padding: 11px 20px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer; margin-top: 4px; width: 100%; transition: background .25s, color .25s;
+    }
+    #af-reg-submit:hover { background: transparent; color: var(--teal); }
+    #af-reg-submit:disabled { background: #aaa; border-color: #aaa; color: #fff; cursor: not-allowed; }
+    #af-input-bar-wrap.af-hidden { display: none; }
+
+    #af-messages {
+      flex: 1; overflow-y: auto; padding: 12px 12px 6px;
+      display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth;
+    }
+    #af-messages::-webkit-scrollbar { width: 4px; }
+    #af-messages::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+
+    .af-msg { display: flex; gap: 7px; align-items: flex-end; max-width: 100%; }
+    .af-msg.bot  { align-self: flex-start; }
+    .af-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .af-bubble {
+      max-width: 75%; padding: 10px 13px; border-radius: 14px;
+      font-family: 'Barlow', sans-serif; font-size: 13.5px; line-height: 1.55; word-break: break-word;
+    }
+    .af-msg.bot  .af-bubble { background: #f1f1f1; color: #1a1a1a; border-bottom-left-radius: 3px; }
+    .af-msg.user .af-bubble { background: var(--teal); color: #fff; border-bottom-right-radius: 3px; }
+    .af-bubble a { color: inherit; text-decoration: underline; }
+
+    .af-mini-avatar {
+      width: 28px; height: 28px; border-radius: 50%; background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .af-mini-avatar img { width: 18px; height: 18px; object-fit: contain; }
+    .af-msg.user .af-mini-avatar { background: #555; }
+    .af-user-init {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+
+    .af-typing { display: flex; gap: 5px; align-items: center; padding: 3px 5px; }
+    .af-typing span {
+      width: 7px; height: 7px; background: #ccc; border-radius: 50%;
+      animation: af-bounce 1.2s infinite ease-in-out;
+    }
+    .af-typing span:nth-child(2) { animation-delay: .2s; }
+    .af-typing span:nth-child(3) { animation-delay: .4s; }
+    @keyframes af-bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-6px); }
+    }
+
+    .af-quick-replies { display: flex; flex-wrap: wrap; gap: 7px; padding: 4px 10px 8px; }
+    .af-qr-btn {
+      background: #fff; border: 1.5px solid #ddd; color: #1a1a1a;
+      border-radius: 20px; padding: 6px 12px;
+      font-family: 'Barlow', sans-serif; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: background .2s, border-color .2s, color .2s; white-space: nowrap;
+    }
+    .af-qr-btn:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    .af-input-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-top: 1px solid #eee; flex-shrink: 0;
+    }
+    #af-input {
+      flex: 1; min-width: 0; border: 1.5px solid #ddd; border-radius: 24px;
+      padding: 9px 14px; font-family: 'Barlow', sans-serif; font-size: 13.5px;
+      outline: none; transition: border-color .2s;
+    }
+    #af-input:focus { border-color: var(--teal); }
+    #af-send-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--teal); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s; flex-shrink: 0;
+    }
+    #af-send-btn:hover { background: var(--teal-dark); }
+    #af-send-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+    .af-footer { text-align: center; font-size: 10.5px; color: #bbb; padding: 4px 0 7px; flex-shrink: 0; }
+    .af-footer a { color: var(--teal); }
+
+    #af-confirm-clear {
+      display: none; position: absolute; inset: 0; background: rgba(0,0,0,.5);
+      align-items: center; justify-content: center; z-index: 10; border-radius: 12px;
+    }
+    #af-confirm-clear.show { display: flex; }
+    .af-confirm-box {
+      background: #fff; border-radius: 10px; padding: 22px 24px;
+      max-width: 280px; width: 90%; text-align: center;
+      box-shadow: 0 6px 24px rgba(0,0,0,.2);
+    }
+    .af-confirm-box p {
+      font-family: 'Barlow', sans-serif; font-size: 14px; color: #222;
+      line-height: 1.5; margin-bottom: 16px;
+    }
+    .af-confirm-box p strong { color: var(--teal); }
+    .af-confirm-actions { display: flex; gap: 10px; justify-content: center; }
+    .af-confirm-actions button {
+      border: none; padding: 9px 22px;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .af-confirm-actions button:hover { opacity: .85; }
+    #af-confirm-yes { background: var(--teal); color: #fff; }
+    #af-confirm-no  { background: #eee; color: #444; }
+
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+    @media (max-width: 1024px) {
+      .nav-link { padding: 0 10px; font-size: 13px; }
+      .btn-book, .btn-apply { padding: 0 14px; font-size: 12px; }
+    }
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .btn-book { display: none; }
+      .hamburger { display: flex; }
+      #mobile-menu { display: block; }
+      .nav-inner { padding: 0 20px; }
+    }
+    @media (max-width: 768px) {
+      #af-chat-widget { width: 320px; right: 16px; bottom: 90px; }
+      #af-chat-btn { bottom: 22px; right: 16px; }
+    }
+    @media (max-width: 500px) {
+      #af-chat-widget { width: calc(100vw - 24px); max-height: 75vh; bottom: 84px; right: 12px; left: 12px; }
+      #af-chat-btn { bottom: 20px; right: 16px; width: 50px; height: 50px; }
+    }
+
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+    /* =========================================================
+       BUTTON PRESS + ROTATION MICRO-ANIMATION
+       All interactive buttons get a scale-down + slight tilt on :active
+       and a gentle lift + tilt on :hover for a physical "click" feel
+    ========================================================= */
+
+    /* Navbar CTAs */
+    .btn-apply {
+      transform-origin: center center;
+      transition: background .25s, color .25s, transform .15s;
+    }
+    .btn-apply:hover  { transform: translateY(-2px) rotate(1deg); }
+    .btn-apply:active { transform: scale(.95) rotate(-2deg); }
+
+    .btn-book {
+      transform-origin: center center;
+      transition: background .25s, color .25s, transform .15s;
+    }
+    .btn-book:hover  { transform: translateY(-2px) rotate(-1deg); }
+    .btn-book:active { transform: scale(.95) rotate(2deg); }
+
+    /* Hero CTAs */
+    .hero-btn-primary {
+      transition: background .25s, color .25s, transform .15s;
+    }
+    .hero-btn-primary:hover  { transform: translateY(-2px) rotate(1deg); }
+    .hero-btn-primary:active { transform: scale(.95) rotate(-2deg); }
+
+    .hero-btn-secondary {
+      transition: background .25s, color .25s, border-color .25s, transform .15s;
+    }
+    .hero-btn-secondary:hover  { transform: translateY(-2px) rotate(-1deg); }
+    .hero-btn-secondary:active { transform: scale(.95) rotate(2deg); }
+
+    /* Mobile CTA */
+    .btn-apply-mob {
+      transition: background .25s, color .25s, transform .15s;
+    }
+    .btn-apply-mob:hover  { transform: scale(1.02) rotate(.8deg); }
+    .btn-apply-mob:active { transform: scale(.96) rotate(-1.5deg); }
+
+    .btn-book-mob {
+      transition: background .25s, color .25s, transform .15s;
+    }
+    .btn-book-mob:hover  { transform: scale(1.02) rotate(-.8deg); }
+    .btn-book-mob:active { transform: scale(.96) rotate(1.5deg); }
+
+    /* CTA banner buttons */
+    .btn-cta-white {
+      transition: background .25s, color .25s, transform .15s;
+    }
+    .btn-cta-white:hover  { transform: translateY(-2px) rotate(1deg); }
+    .btn-cta-white:active { transform: scale(.95) rotate(-2deg); }
+
+    .btn-cta-outline {
+      transition: background .25s, color .25s, border-color .25s, transform .15s;
+    }
+    .btn-cta-outline:hover  { transform: translateY(-2px) rotate(-1deg); }
+    .btn-cta-outline:active { transform: scale(.95) rotate(2deg); }
+
+    /* Chatbot floating button — spin on press */
+    #af-chat-btn {
+      transition: transform .2s, box-shadow .2s, background .25s;
+    }
+    #af-chat-btn:hover  { transform: scale(1.1) rotate(10deg); background: #f5f5f5; }
+    #af-chat-btn:active { transform: scale(.93) rotate(-15deg); }
+
+    /* Chatbot submit button */
+    #af-reg-submit {
+      transition: background .25s, color .25s, transform .15s;
+    }
+    #af-reg-submit:hover  { transform: translateY(-1px) rotate(.8deg); }
+    #af-reg-submit:active { transform: scale(.96) rotate(-1.5deg); }
+
+    /* Send button — spin on press */
+    #af-send-btn {
+      transition: background .2s, transform .15s;
+    }
+    #af-send-btn:hover  { transform: scale(1.08) rotate(8deg); }
+    #af-send-btn:active { transform: scale(.92) rotate(-12deg); }
+
+    /* =========================================================
+       SHARED SECTION STYLES
+    ========================================================= */
+    .section-wrap { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+    .section-eyebrow {
+      font-family: 'Barlow', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 2.5px;
+      text-transform: uppercase; color: var(--teal); margin-bottom: 10px;
+    }
+    .section-h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(26px, 3.5vw, 42px); font-weight: 900;
+      line-height: 1.08; letter-spacing: .3px; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .section-p {
+      font-family: 'Barlow', sans-serif;
+      font-size: 15px; font-weight: 400; line-height: 1.7;
+      max-width: 560px; margin-bottom: 40px;
+    }
+
+    /* =========================================================
+       PROGRAMMES SECTION — Immersive scroll panels (ARTFX-style)
+    ========================================================= */
+
+    /* ── Section shell ── */
+    #courses {
+      background: #0a1210;
+      color: #fff;
+      padding: 0;
+    }
+
+    /* ── Anchor nav bar ── */
+    .prog-anchor-nav {
+      border-top: 1px solid rgba(255,255,255,.12);
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.35);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .prog-anchor-nav::-webkit-scrollbar { display: none; }
+    .prog-anchor-list {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      list-style: none;
+      padding: 0 24px;
+      min-width: max-content;
+      margin: 0 auto;
+    }
+    .prog-anchor-list li { display: flex; align-items: center; }
+    .prog-anchor-list li a {
+      display: block;
+      padding: 14px 18px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 800; letter-spacing: 2.5px;
+      text-transform: uppercase; color: rgba(255,255,255,.55);
+      text-decoration: none; white-space: nowrap;
+      transition: color .2s;
+    }
+    .prog-anchor-list li a:hover { color: #fff; }
+    .prog-anchor-list li a.active { color: var(--teal); }
+    /* diamond separator */
+    .prog-anchor-sep {
+      display: inline-block;
+      width: 14px; height: 14px;
+      flex-shrink: 0;
+      opacity: .35;
+    }
+    .prog-anchor-sep svg { width: 100%; height: 100%; fill: var(--teal); display: block; }
+
+    /* ── Stats strip ── */
+    .prog-stats-strip {
+      background:
+        linear-gradient(rgba(10,18,16,.92), rgba(10,18,16,.92)),
+        radial-gradient(ellipse at 50% 0%, rgba(0,168,158,.18) 0%, transparent 70%);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      padding: 36px 48px;
+    }
+    .prog-stats-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+    .prog-stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 0 48px;
+      position: relative;
+    }
+    /* vertical divider between items */
+    .prog-stat-item + .prog-stat-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      height: 36px; width: 1px;
+      background: rgba(255,255,255,.14);
+    }
+    .prog-stat-icon {
+      font-size: 26px;
+      line-height: 1;
+      margin-bottom: 2px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,.4));
+    }
+    .prog-stat-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 32px; font-weight: 900; line-height: 1;
+      color: #fff; letter-spacing: -.5px;
+    }
+    .prog-stat-label {
+      font-family: 'Barlow', sans-serif;
+      font-size: 9px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: rgba(255,255,255,.4);
+    }
+
+    /* ── Section headline ── */
+    .prog-headline {
+      text-align: center;
+      padding: 72px 48px 56px;
+    }
+    .prog-headline .section-eyebrow { color: var(--teal); text-align: center; }
+    .prog-headline .section-h2 {
+      color: #fff; text-align: center; margin-bottom: 0;
+      font-size: clamp(32px, 4.5vw, 56px);
+    }
+
+    /* ── Scroll-panel track ── */
+    .prog-track {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Individual program panel ── */
+    .prog-panel {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Gradient-colored sidebar accent per panel */
+    .prog-panel::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 6px;
+      background: var(--panel-accent, var(--teal));
+      z-index: 3;
+      transition: width .3s;
+    }
+    .prog-panel:hover::before { width: 10px; }
+
+    /* Fake image — rich gradient bg (replaced with real images later) */
+    .prog-panel-bg {
+      position: absolute; inset: 0;
+      background: var(--panel-bg, linear-gradient(135deg,#003d38,#005c55));
+      transition: transform .6s cubic-bezier(.25,.46,.45,.94);
+    }
+    .prog-panel:hover .prog-panel-bg { transform: scale(1.04); }
+
+    /* Dark overlay so text is always readable */
+    .prog-panel-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to right,
+        rgba(0,0,0,.72) 0%,
+        rgba(0,0,0,.55) 45%,
+        rgba(0,0,0,.18) 100%
+      );
+      z-index: 1;
+      transition: opacity .3s;
+    }
+    .prog-panel:hover .prog-panel-overlay {
+      background: linear-gradient(
+        to right,
+        rgba(0,0,0,.78) 0%,
+        rgba(0,0,0,.60) 45%,
+        rgba(0,0,0,.22) 100%
+      );
+    }
+
+    /* Content layer */
+    .prog-panel-content {
+      position: absolute; inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 56px 52px;
+      gap: 56px;
+    }
+
+    /* Left — category label + big title */
+    .prog-panel-left {
+      flex: 0 0 320px;
+      width: 320px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .prog-cat {
+      font-family: 'Barlow', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 2.5px;
+      text-transform: uppercase; color: rgba(255,255,255,.55);
+      margin-bottom: 10px;
+    }
+    .prog-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(36px, 4.5vw, 68px);
+      font-weight: 900; line-height: .95;
+      text-transform: uppercase; color: #fff;
+      letter-spacing: -.5px;
+      word-break: break-word;
+      hyphens: auto;
+    }
+    .prog-title .prog-title-line2 { color: var(--panel-accent, var(--teal)); }
+
+    /* Right — description + CTA */
+    .prog-panel-right {
+      flex: 1;
+      min-width: 0;
+      max-width: 420px;
+      padding-bottom: 6px;
+    }
+    .prog-desc {
+      font-family: 'Barlow', sans-serif;
+      font-size: 14px; line-height: 1.72;
+      color: rgba(255,255,255,.8);
+      margin-bottom: 22px;
+    }
+    .prog-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 1.5px solid rgba(255,255,255,.55);
+      color: #fff; background: transparent;
+      padding: 11px 22px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase; text-decoration: none;
+      transition: background .25s, border-color .25s, color .25s;
+    }
+    .prog-cta:hover {
+      background: var(--panel-accent, var(--teal));
+      border-color: var(--panel-accent, var(--teal));
+      color: #fff;
+    }
+    .prog-cta svg { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }
+
+    /* Slide-up animation on scroll */
+    .prog-panel-content { opacity: 0; transform: translateY(28px); transition: opacity .55s .1s, transform .55s .1s; }
+    .prog-panel.in-view .prog-panel-content { opacity: 1; transform: translateY(0); }
+
+    /* ── Responsive ── */
+    @media (max-width: 860px) {
+      .prog-stats-strip { padding: 28px 24px; }
+      .prog-stat-item { padding: 0 28px; }
+      .prog-headline { padding: 52px 24px 40px; }
+      .prog-panel { height: 420px; }
+      .prog-panel-content { padding: 0 28px 36px; gap: 24px; flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+      .prog-panel-left { flex: 0 0 auto; width: auto; overflow: visible; }
+      .prog-panel-right { max-width: 100%; }
+      .prog-title { font-size: clamp(32px, 9vw, 54px); }
+    }
+    @media (max-width: 500px) {
+      .prog-stats-strip { padding: 24px 16px; }
+      .prog-stat-item { padding: 0 16px; }
+      .prog-stat-num { font-size: 26px; }
+      .prog-anchor-list li a { padding: 12px 12px; font-size: 10px; }
+      .prog-headline { padding: 40px 20px 32px; }
+      .prog-panel { height: 360px; }
+      .prog-panel-content { padding: 0 20px 28px; }
+      .prog-panel-right { display: none; }
+      .prog-title { font-size: clamp(28px, 11vw, 46px); }
+    }
+
+    /* legacy — keep course-tag for any other reference */
+    .course-tag {
+      display: inline-block;
+      font-family: 'Barlow', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--orange);
+      border: 1.5px solid var(--orange); padding: 3px 10px; border-radius: 20px;
+    }
+
+    /* =========================================================
+       STUDENT WORK / GALLERY
+    ========================================================= */
+    #gallery {
+      background: #0d0d0d; color: #fff;
+      padding: 90px 0;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto;
+      gap: 12px;
+    }
+    .gallery-cell {
+      border-radius: 8px; overflow: hidden;
+      position: relative; aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #1a3a38 0%, #003d38 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px; opacity: .85;
+      transition: opacity .25s, transform .25s;
+    }
+    .gallery-cell:hover { opacity: 1; transform: scale(1.02); }
+    .gallery-cell.tall { grid-row: span 2; aspect-ratio: unset; }
+    .gallery-cell.wide { grid-column: span 2; }
+    .gallery-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,.7));
+      padding: 20px 14px 12px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: rgba(255,255,255,.85);
+    }
+
+    /* =========================================================
+       ALUMNI
+    ========================================================= */
+    #alumni {
+      background: #f7f7f7; color: #1a1a1a;
+      padding: 90px 0;
+    }
+    #alumni .section-p { color: #555; }
+    .alumni-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .alumni-card {
+      background: #fff; border-radius: 10px; padding: 24px 18px;
+      text-align: center; border: 1.5px solid #e8e8e8;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .alumni-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    .alumni-avatar {
+      width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px; font-weight: 900; color: #fff;
+    }
+    .alumni-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 16px; font-weight: 800; letter-spacing: .3px;
+      text-transform: uppercase; margin-bottom: 4px; color: #0d0d0d;
+    }
+    .alumni-role {
+      font-family: 'Barlow', sans-serif;
+      font-size: 12px; color: #777; margin-bottom: 8px;
+    }
+    .alumni-co {
+      font-family: 'Barlow', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .5px;
+      color: var(--teal); text-transform: uppercase;
+    }
+
+    /* =========================================================
+       EVENTS
+    ========================================================= */
+    #events {
+      background: #0d0d0d; color: #fff;
+      padding: 90px 0;
+    }
+    .events-list { display: flex; flex-direction: column; gap: 2px; }
+    .event-row {
+      display: flex; align-items: center; gap: 24px;
+      padding: 22px 24px; border: 1px solid rgba(255,255,255,.08);
+      border-radius: 8px;
+      transition: background .2s, border-color .2s;
+      cursor: default;
+    }
+    .event-row:hover { background: rgba(0,168,158,.07); border-color: var(--teal); }
+    .event-date-block {
+      flex-shrink: 0; width: 56px; text-align: center;
+      border-right: 2px solid var(--teal); padding-right: 20px;
+    }
+    .event-day {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 32px; font-weight: 900; line-height: 1; color: var(--teal);
+    }
+    .event-mon {
+      font-family: 'Barlow', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: rgba(255,255,255,.5);
+    }
+    .event-info { flex: 1; }
+    .event-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px; font-weight: 800; letter-spacing: .3px;
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    .event-meta {
+      font-family: 'Barlow', sans-serif;
+      font-size: 12px; color: rgba(255,255,255,.5);
+    }
+    .event-badge {
+      flex-shrink: 0;
+      font-family: 'Barlow', sans-serif;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--orange);
+      border: 1.5px solid var(--orange); padding: 4px 12px; border-radius: 20px;
+    }
+
+    /* =========================================================
+       CTA BANNER
+    ========================================================= */
+    #cta-banner {
+      background: var(--teal);
+      padding: 80px 48px; text-align: center; color: #fff;
+    }
+    .cta-h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(26px, 4vw, 48px); font-weight: 900;
+      letter-spacing: .3px; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .cta-p {
+      font-family: 'Barlow', sans-serif;
+      font-size: 16px; opacity: .88; max-width: 480px;
+      margin: 0 auto 36px; line-height: 1.6;
+    }
+    .cta-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    /* CTA buttons — color-swap on white bg */
+    .btn-cta-white {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; color: var(--teal); border: 2px solid #fff;
+      padding: 13px 32px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; text-decoration: none;
+      transition: background .25s, color .25s;
+    }
+    .btn-cta-white:hover { background: transparent; color: #fff; }
+    .btn-cta-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.65);
+      padding: 13px 28px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; text-decoration: none;
+      transition: background .25s, color .25s, border-color .25s;
+    }
+    .btn-cta-outline:hover { background: #fff; color: var(--teal); border-color: #fff; }
+
+    /* =========================================================
+       FOOTER
+    ========================================================= */
+    footer {
+      background: #080808; color: rgba(255,255,255,.65);
+      padding: 56px 48px 28px;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.8fr repeat(3, 1fr);
+      gap: 40px; margin-bottom: 40px;
+    }
+    .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .footer-logo img { height: 38px; width: auto; }
+    .footer-logo-text .logo-name { font-size: 18px; }
+    .footer-logo-text .logo-sub  { color: rgba(255,255,255,.4); }
+    .footer-tagline {
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px; line-height: 1.65;
+      color: rgba(255,255,255,.45); max-width: 220px; margin-top: 6px;
+    }
+    .footer-col h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase; color: rgba(255,255,255,.35);
+      margin-bottom: 16px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul li a {
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px; color: rgba(255,255,255,.55);
+      transition: color .15s;
+    }
+    .footer-col ul li a:hover { color: var(--teal); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding-top: 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      font-family: 'Barlow', sans-serif;
+      font-size: 11px; color: rgba(255,255,255,.3);
+      letter-spacing: .5px;
+    }
+
+    /* Section responsive */
+    @media (max-width: 768px) {
+      .section-wrap { padding: 0 24px; }
+      #courses, #gallery, #alumni, #events, #cta-banner, footer { padding-left: 0; padding-right: 0; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-cell.tall { grid-row: span 1; }
+      .gallery-cell.wide { grid-column: span 2; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .event-badge { display: none; }
+    }
+    @media (max-width: 480px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-cell.wide { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ANNOUNCEMENT BAR -->
+  <div id="ann-bar" role="banner">
+    <div class="ann-inner">
+      <span class="ann-badge">New Intake</span>
+      <span>January 2027 Intake is now open — Limited spaces available.</span>
+      <a href="#" class="ann-cta">Register</a>
+    </div>
+    <button id="ann-close" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <!-- NAVBAR -->
+  <header id="navbar" class="at-top" aria-label="Main navigation">
+    <nav class="nav-inner" role="navigation">
+
+      <!-- Logo with image -->
+      <a href="#" class="nav-logo" aria-label="Artfield Institute of Design">
+        <img class="logo-mark" src="../logo2.png" alt="Artfield logo" />
+        <div class="nav-logo-text">
+          <span class="logo-name">Artfield</span>
+          <span class="logo-sub">Institute of Design</span>
+        </div>
+      </a>
+
+      <!-- Desktop nav -->
+      <ul class="nav-links" role="menubar">
+
+        <li class="nav-item">
+          <button class="nav-link" aria-haspopup="true" aria-expanded="false" data-dropdown="dd-about">
+            About Us <span class="nav-arrow">&#9662;</span>
+          </button>
+          <ul class="dropdown" id="dd-about">
+            <li><a href="#">Our Story</a></li>
+            <li><a href="#">Leadership &amp; Governance</a></li>
+            <li><a href="#">Our Lecturers</a></li>
+            <li><a href="#">TVET &amp; Accreditation</a></li>
+            <li><a href="#">Industry Partners</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-link" aria-haspopup="true" aria-expanded="false" data-dropdown="dd-courses">
+            Courses &amp; Fees <span class="nav-arrow">&#9662;</span>
+          </button>
+          <ul class="dropdown" id="dd-courses">
+            <li><a href="#">Diploma Programmes</a></li>
+            <li><a href="#">Certificate Programmes</a></li>
+            <li><a href="#">Short Courses</a></li>
+            <li><a href="#">Postgraduate &amp; Higher Certs</a></li>
+            <li><a href="#">Fees &amp; Tuition</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-link" aria-haspopup="true" aria-expanded="false" data-dropdown="dd-admissions">
+            Admissions <span class="nav-arrow">&#9662;</span>
+          </button>
+          <ul class="dropdown" id="dd-admissions">
+            <li><a href="#">How to Apply</a></li>
+            <li><a href="#">Intake Dates</a></li>
+            <li><a href="#">Entry Requirements</a></li>
+            <li><a href="#">International Students</a></li>
+            <li><a href="#">FAQs</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-link" aria-haspopup="true" aria-expanded="false" data-dropdown="dd-work">
+            Student Work <span class="nav-arrow">&#9662;</span>
+          </button>
+          <ul class="dropdown" id="dd-work">
+            <li><a href="#">Gallery</a></li>
+            <li><a href="#">Graduate Showcase</a></li>
+            <li><a href="#">Honors Projects</a></li>
+            <li><a href="#">Studio Exhibitions</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item"><a href="#" class="nav-link">Alumni</a></li>
+        <li class="nav-item"><a href="#" class="nav-link">Events</a></li>
+
+      </ul>
+
+      <!-- CTAs -->
+      <div class="nav-actions">
+        <a href="#" class="btn-apply">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Apply
+        </a>
+        <a href="#" class="btn-book">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+          Book a Call
+        </a>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+    </nav>
+  </header>
+
+  <!-- MOBILE MENU -->
+  <div id="mobile-menu" aria-hidden="true">
+    <ul class="mob-list">
+      <li class="mob-item">
+        <button class="mob-link" data-mob="mob-about" aria-expanded="false">About Us <span class="mob-chevron">&#9662;</span></button>
+        <ul class="mob-sub" id="mob-about">
+          <li><a href="#">Our Story</a></li>
+          <li><a href="#">Leadership &amp; Governance</a></li>
+          <li><a href="#">Our Lecturers</a></li>
+          <li><a href="#">TVET &amp; Accreditation</a></li>
+        </ul>
+      </li>
+      <li class="mob-item">
+        <button class="mob-link" data-mob="mob-courses" aria-expanded="false">Courses &amp; Fees <span class="mob-chevron">&#9662;</span></button>
+        <ul class="mob-sub" id="mob-courses">
+          <li><a href="#">Diploma Programmes</a></li>
+          <li><a href="#">Certificate Programmes</a></li>
+          <li><a href="#">Short Courses</a></li>
+          <li><a href="#">Fees &amp; Tuition</a></li>
+        </ul>
+      </li>
+      <li class="mob-item">
+        <button class="mob-link" data-mob="mob-admissions" aria-expanded="false">Admissions <span class="mob-chevron">&#9662;</span></button>
+        <ul class="mob-sub" id="mob-admissions">
+          <li><a href="#">How to Apply</a></li>
+          <li><a href="#">Intake Dates</a></li>
+          <li><a href="#">Entry Requirements</a></li>
+          <li><a href="#">FAQs</a></li>
+        </ul>
+      </li>
+      <li class="mob-item">
+        <button class="mob-link" data-mob="mob-work" aria-expanded="false">Student Work <span class="mob-chevron">&#9662;</span></button>
+        <ul class="mob-sub" id="mob-work">
+          <li><a href="#">Gallery</a></li>
+          <li><a href="#">Graduate Showcase</a></li>
+          <li><a href="#">Honors Projects</a></li>
+        </ul>
+      </li>
+      <li class="mob-item"><a href="#" class="mob-link">Alumni</a></li>
+      <li class="mob-item"><a href="#" class="mob-link">Events</a></li>
+    </ul>
+    <div class="mob-cta-wrap">
+      <a href="#" class="btn-apply-mob">Apply</a>
+      <a href="#" class="btn-book-mob">Book a Call</a>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section id="hero" aria-label="Hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1 class="hero-h1">
+        Institute of<br>
+        <span class="hl">Graphic Design,</span><br>
+        <span class="hl">3D Animation,</span><br>
+        <span class="hl">Interior Design:</span><br>
+        Kampala, Uganda
+      </h1>
+      <p class="hero-sub">
+        In 6–18 months, go from creative dreamer to industry disruptor.
+        TVET-accredited. Practical. Built for Africa's creative economy.
+      </p>
+      <div class="hero-actions">
+        <a href="#" class="hero-btn-primary">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          Apply Now
+        </a>
+        <a href="#" class="hero-btn-secondary">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+          Book a Call
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="stat-icon">🎓</span><span class="stat-num">1,200+</span><span class="stat-label">Graduates</span></div>
+        <div class="hero-stat"><span class="stat-icon">🏛️</span><span class="stat-num">TVET</span><span class="stat-label">Accredited</span></div>
+        <div class="hero-stat"><span class="stat-icon">🎨</span><span class="stat-num">12+</span><span class="stat-label">Disciplines</span></div>
+        <div class="hero-stat"><span class="stat-icon">📅</span><span class="stat-num">3</span><span class="stat-label">Intakes / Year</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       COURSES SECTION
+  ============================================================ -->
+  <!-- ============================================================
+       PROGRAMMES SECTION — Immersive scroll panels
+  ============================================================ -->
+  <section id="courses" aria-label="Programmes">
+
+    <!-- ① Anchor nav bar -->
+    <nav class="prog-anchor-nav" aria-label="Programmes navigation">
+      <ul class="prog-anchor-list">
+        <li><a href="#courses" class="active">Our Programmes</a></li>
+        <li><span class="prog-anchor-sep" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M7 0l1.75 5.25H14l-4.375 3.5L11.375 14 7 10.5 2.625 14l1.75-5.25L0 5.25h5.25z"/></svg></span></li>
+        <li><a href="#gallery">Student Work</a></li>
+        <li><span class="prog-anchor-sep" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M7 0l1.75 5.25H14l-4.375 3.5L11.375 14 7 10.5 2.625 14l1.75-5.25L0 5.25h5.25z"/></svg></span></li>
+        <li><a href="#alumni">Alumni</a></li>
+        <li><span class="prog-anchor-sep" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M7 0l1.75 5.25H14l-4.375 3.5L11.375 14 7 10.5 2.625 14l1.75-5.25L0 5.25h5.25z"/></svg></span></li>
+        <li><a href="#events">Events</a></li>
+        <li><span class="prog-anchor-sep" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M7 0l1.75 5.25H14l-4.375 3.5L11.375 14 7 10.5 2.625 14l1.75-5.25L0 5.25h5.25z"/></svg></span></li>
+        <li><a href="#">Admissions</a></li>
+        <li><span class="prog-anchor-sep" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M7 0l1.75 5.25H14l-4.375 3.5L11.375 14 7 10.5 2.625 14l1.75-5.25L0 5.25h5.25z"/></svg></span></li>
+        <li><a href="#">Fees</a></li>
+        <li><span class="prog-anchor-sep" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M7 0l1.75 5.25H14l-4.375 3.5L11.375 14 7 10.5 2.625 14l1.75-5.25L0 5.25h5.25z"/></svg></span></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </nav>
+
+    <!-- ② Section headline -->
+    <div class="prog-headline">
+      <div class="section-eyebrow">What We Offer</div>
+      <h2 class="section-h2">Our Programmes</h2>
+    </div>
+
+    <!-- Programme panels -->
+    <div class="prog-track">
+
+      <!-- 1 · Graphic Design -->
+      <div class="prog-panel" style="--panel-accent:#00a89e; --panel-bg:linear-gradient(135deg,#001a18 0%,#003d38 50%,#001f1d 100%);">
+        <div class="prog-panel-bg"></div>
+        <div class="prog-panel-overlay"></div>
+        <div class="prog-panel-content">
+          <div class="prog-panel-left">
+            <div class="prog-cat">Diploma · 2 Years</div>
+            <div class="prog-title">Graphic<br><span class="prog-title-line2">Design</span></div>
+          </div>
+          <div class="prog-panel-right">
+            <p class="prog-desc">Plan and produce compelling visual content using industry-standard tools — Adobe Photoshop, Illustrator, and InDesign. Graduates go on to build brand identities, design publications, and lead creative teams across every industry.</p>
+            <a href="#" class="prog-cta">Discover the Programme <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 · 3D Animation -->
+      <div class="prog-panel" style="--panel-accent:#f26522; --panel-bg:linear-gradient(135deg,#1a0d00 0%,#3d1f00 50%,#1a0a00 100%);">
+        <div class="prog-panel-bg"></div>
+        <div class="prog-panel-overlay"></div>
+        <div class="prog-panel-content">
+          <div class="prog-panel-left">
+            <div class="prog-cat">Diploma · 2 Years</div>
+            <div class="prog-title">3D<br><span class="prog-title-line2">Animation</span></div>
+          </div>
+          <div class="prog-panel-right">
+            <p class="prog-desc">From basic modelling to advanced character rigging, texture mapping and digital storytelling. Students master the full pipeline — building environments, animating characters, and producing work ready for entertainment, gaming, and advertising.</p>
+            <a href="#" class="prog-cta">Discover the Programme <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 · Interior Design -->
+      <div class="prog-panel" style="--panel-accent:#00a89e; --panel-bg:linear-gradient(135deg,#000d1a 0%,#001f3d 50%,#000b18 100%);">
+        <div class="prog-panel-bg"></div>
+        <div class="prog-panel-overlay"></div>
+        <div class="prog-panel-content">
+          <div class="prog-panel-left">
+            <div class="prog-cat">Diploma · 2 Years</div>
+            <div class="prog-title">Interior<br><span class="prog-title-line2">Design</span></div>
+          </div>
+          <div class="prog-panel-right">
+            <p class="prog-desc">Spatial design, materials, colours, and lighting come together in a programme built for real-world practice. Graduates open their own studios or join leading design firms — shaping homes, offices, hotels, and public spaces across East Africa.</p>
+            <a href="#" class="prog-cta">Discover the Programme <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 · Visual Communication -->
+      <div class="prog-panel" style="--panel-accent:#f26522; --panel-bg:linear-gradient(135deg,#1a0a1a 0%,#2e0038 50%,#120012 100%);">
+        <div class="prog-panel-bg"></div>
+        <div class="prog-panel-overlay"></div>
+        <div class="prog-panel-content">
+          <div class="prog-panel-left">
+            <div class="prog-cat">Diploma · 2 Years</div>
+            <div class="prog-title">Visual<br><span class="prog-title-line2">Communication</span></div>
+          </div>
+          <div class="prog-panel-right">
+            <p class="prog-desc">Communication principles, graphics, animation, illustration, typography, interactive web design, advertising, and short film production. Graduates work as visual designers, art directors, and brand communicators at agencies and in-house studios.</p>
+            <a href="#" class="prog-cta">Discover the Programme <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 · Architectural Visualisation -->
+      <div class="prog-panel" style="--panel-accent:#00a89e; --panel-bg:linear-gradient(135deg,#0a0d00 0%,#1f2600 50%,#0a0d00 100%);">
+        <div class="prog-panel-bg"></div>
+        <div class="prog-panel-overlay"></div>
+        <div class="prog-panel-content">
+          <div class="prog-panel-left">
+            <div class="prog-cat">National Diploma · 2 Years</div>
+            <div class="prog-title">Architectural<br><span class="prog-title-line2">Visualisation</span></div>
+          </div>
+          <div class="prog-panel-right">
+            <p class="prog-desc">Emerging technologies, data analytics, and architectural design fundamentals merge in this programme. Students create photorealistic 3D renderings and virtual walkthroughs using AutoCAD, Revit, ArchiCAD, and BIM workflows.</p>
+            <a href="#" class="prog-cta">Discover the Programme <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 · Short Courses -->
+      <div class="prog-panel" style="--panel-accent:#f26522; --panel-bg:linear-gradient(135deg,#0d0d00 0%,#1a1500 50%,#0d0d00 100%);">
+        <div class="prog-panel-bg"></div>
+        <div class="prog-panel-overlay"></div>
+        <div class="prog-panel-content">
+          <div class="prog-panel-left">
+            <div class="prog-cat">Short Courses · 4 Months</div>
+            <div class="prog-title">Short<br><span class="prog-title-line2">Courses</span></div>
+          </div>
+          <div class="prog-panel-right">
+            <p class="prog-desc">16+ focused courses for professionals and creatives ready to level up fast. Motion Graphics, Adobe Photoshop, Photography, Cinematography, Digital Marketing, Typography, Events Management, SketchUp, AutoCAD, and more.</p>
+            <a href="#" class="prog-cta">View All Short Courses <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /prog-track -->
+
+  </section>
+
+  <!-- ============================================================
+       STUDENT WORK / GALLERY
+  ============================================================ -->
+  <section id="gallery" aria-label="Student Work">
+    <div class="section-wrap">
+      <div class="section-eyebrow">Student Work</div>
+      <h2 class="section-h2">Creativity You Can See</h2>
+      <p class="section-p" style="color:rgba(255,255,255,.65);">Our students design, animate, and build from their very first week. Here's a glimpse of what comes out of our studios.</p>
+      <div class="gallery-grid">
+        <div class="gallery-cell tall">
+          <span>🎨</span>
+          <div class="gallery-label">Graphic Design</div>
+        </div>
+        <div class="gallery-cell">
+          <span>🎬</span>
+          <div class="gallery-label">3D Animation</div>
+        </div>
+        <div class="gallery-cell">
+          <span>📷</span>
+          <div class="gallery-label">Photography</div>
+        </div>
+        <div class="gallery-cell wide">
+          <span>🏠</span>
+          <div class="gallery-label">Interior Design</div>
+        </div>
+        <div class="gallery-cell">
+          <span>🏗️</span>
+          <div class="gallery-label">Arch Visualisation</div>
+        </div>
+        <div class="gallery-cell">
+          <span>🎞️</span>
+          <div class="gallery-label">Cinematography</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ALUMNI
+  ============================================================ -->
+  <section id="alumni" aria-label="Alumni">
+    <div class="section-wrap">
+      <div class="section-eyebrow">Our Community</div>
+      <h2 class="section-h2">Alumni Designing the World</h2>
+      <p class="section-p">From Kampala to global studios — our graduates are building careers that matter.</p>
+      <div class="alumni-grid">
+
+        <div class="alumni-card">
+          <div class="alumni-avatar"></div>
+        </div>
+
+        <div class="alumni-card">
+          <div class="alumni-avatar"></div>
+        </div>
+
+        <div class="alumni-card">
+          <div class="alumni-avatar"></div>
+        </div>
+
+        <div class="alumni-card">
+          <div class="alumni-avatar"></div>
+        </div>
+
+        <div class="alumni-card">
+          <div class="alumni-avatar"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       EVENTS
+  ============================================================ -->
+  <section id="events" aria-label="Events">
+    <div class="section-wrap">
+      <div class="section-eyebrow">What's On</div>
+      <h2 class="section-h2">Upcoming Events</h2>
+      <p class="section-p" style="color:rgba(255,255,255,.65);">Open days, graduate showcases, industry talks, and community exhibitions — always something happening at AFID.</p>
+      <div class="events-list">
+
+        <div class="event-row">
+          <div class="event-date-block">
+            <div class="event-day">15</div>
+            <div class="event-mon">Jan 2027</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">January Open House — Explore AFID</div>
+            <div class="event-meta">📍 Plot 2D Katalima Road, Naguru Hill, Kampala &nbsp;·&nbsp; 10 AM – 3 PM</div>
+          </div>
+          <span class="event-badge">Open Day</span>
+        </div>
+
+        <div class="event-row">
+          <div class="event-date-block">
+            <div class="event-day">28</div>
+            <div class="event-mon">Feb 2027</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">Graduate Showcase: Class of 2026</div>
+            <div class="event-meta">📍 AFID Main Studio &amp; Gallery &nbsp;·&nbsp; 2 PM – 7 PM</div>
+          </div>
+          <span class="event-badge">Showcase</span>
+        </div>
+
+        <div class="event-row">
+          <div class="event-date-block">
+            <div class="event-day">12</div>
+            <div class="event-mon">Mar 2027</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">Design &amp; The African Economy — Panel Discussion</div>
+            <div class="event-meta">📍 Online + AFID Campus &nbsp;·&nbsp; 11 AM – 1 PM</div>
+          </div>
+          <span class="event-badge">Industry Talk</span>
+        </div>
+
+        <div class="event-row">
+          <div class="event-date-block">
+            <div class="event-day">05</div>
+            <div class="event-mon">May 2027</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">May Intake Orientation Day</div>
+            <div class="event-meta">📍 AFID Campus, Naguru Hill &nbsp;·&nbsp; 9 AM – 12 PM</div>
+          </div>
+          <span class="event-badge">Orientation</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CTA BANNER
+  ============================================================ -->
+  <section id="cta-banner" aria-label="Call to Action">
+    <h2 class="cta-h2">Your Future Starts With One Conversation</h2>
+    <p class="cta-p">Talk to our admissions team today. Honest answers about which programme fits you best — no pressure.</p>
+    <div class="cta-row">
+      <a href="#" class="btn-cta-white">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+        Book a Call with Admissions
+      </a>
+      <a href="#" class="btn-cta-outline">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        Apply Now
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+
+        <div>
+          <div class="footer-logo">
+            <img src="../logo2.png" alt="Artfield" />
+            <div class="footer-logo-text nav-logo-text">
+              <span class="logo-name">Artfield</span>
+              <span class="logo-sub">Institute of Design</span>
+            </div>
+          </div>
+          <p class="footer-tagline">Uganda's leading creative arts &amp; design institute — shaping Africa's next generation of industry disruptors.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Courses</h4>
+          <ul>
+            <li><a href="#">Graphic Design</a></li>
+            <li><a href="#">3D Animation</a></li>
+            <li><a href="#">Interior Design</a></li>
+            <li><a href="#">Visual Communication</a></li>
+            <li><a href="#">Arch Visualisation</a></li>
+            <li><a href="#">Short Courses</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Student Work</a></li>
+            <li><a href="#">Alumni</a></li>
+            <li><a href="#">Events</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">TVET Accreditation</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="#">Plot 2D Katalima Road</a></li>
+            <li><a href="#">Naguru Hill, Kampala</a></li>
+            <li><a href="mailto:info@artfield.ac.ug">info@artfield.ac.ug</a></li>
+            <li><a href="#">Mon – Fri, 9 AM – 5 PM</a></li>
+            <li><a href="#">Book a Call →</a></li>
+          </ul>
+        </div>
+
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Artfield Institute of Design, Uganda &nbsp;·&nbsp; All rights reserved</span>
+        <span>TVET Accredited &nbsp;·&nbsp; Plot 2D Katalima Road, Naguru Hill, Kampala</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CHATBOT BUTTON -->
+  <button id="af-chat-btn" title="Chat with AFID" aria-label="Open AFID chat">
+    <img src="../logo2.png" alt="AFID" />
+  </button>
+
+  <!-- CHATBOT WIDGET -->
+  <div id="af-chat-widget" role="dialog" aria-label="AFID chatbot">
+
+    <div class="af-header">
+      <div class="af-avatar">
+        <img src="../logo2.png" alt="Artfield" />
+      </div>
+      <div class="af-header-text">
+        <h3>AFID Assistant</h3>
+        <p><span class="af-status-dot"></span>Online &middot; Artfield Institute of Design</p>
+      </div>
+      <button class="af-hdr-btn" id="af-clear-btn" aria-label="Clear conversation">
+        <svg viewBox="0 0 24 24"><path d="M9 3v1H4v2h1v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6h1V4h-5V3H9zm0 5h2v9H9V8zm4 0h2v9h-2V8z"/></svg>
+      </button>
+      <button class="af-hdr-btn" id="af-close-btn" aria-label="Close chat">
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+
+    <div id="af-messages"></div>
+
+    <div id="af-reg-card">
+      <div class="af-reg-intro">
+        <p>👋 Welcome to <strong>Artfield Institute of Design</strong>.<br>Fill in your details to start chatting.</p>
+      </div>
+      <div class="af-reg-fields">
+        <div class="af-field-wrap">
+          <input id="af-reg-name" type="text" placeholder="Full Name" autocomplete="name" />
+          <span class="af-field-err" id="af-err-name"></span>
+        </div>
+        <div class="af-field-wrap">
+          <input id="af-reg-email" type="email" placeholder="Email Address" autocomplete="email" />
+          <span class="af-field-err" id="af-err-email"></span>
+        </div>
+        <div class="af-field-wrap">
+          <input id="af-reg-phone" type="tel" placeholder="Contact Number" autocomplete="tel" maxlength="15" />
+          <span class="af-field-err" id="af-err-phone"></span>
+        </div>
+        <button id="af-reg-submit">Start Chatting</button>
+      </div>
+    </div>
+
+    <div class="af-quick-replies" id="af-quick-replies"></div>
+
+    <div class="af-input-bar" id="af-input-bar-wrap" style="display:none;">
+      <input id="af-input" type="text" placeholder="Type your message..." autocomplete="off" />
+      <button id="af-send-btn" aria-label="Send">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+
+    <div class="af-footer">
+      Artfield Institute of Design &middot;
+      <a href="https://artfieldinstitute.com" target="_blank" rel="noopener">artfieldinstitute.com</a>
+    </div>
+
+    <div id="af-confirm-clear" role="alertdialog" aria-modal="true">
+      <div class="af-confirm-box">
+        <p>Clear this conversation?<br><strong>This cannot be undone.</strong></p>
+        <div class="af-confirm-actions">
+          <button id="af-confirm-yes">Yes, clear it</button>
+          <button id="af-confirm-no">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end widget -->
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+  'use strict';
+
+  /* =====================================================
+     PROGRAMME PANELS — scroll-reveal
+  ===================================================== */
+  (function () {
+    var panels = document.querySelectorAll('.prog-panel');
+    if (!panels.length) return;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in-view');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    panels.forEach(function (p) { obs.observe(p); });
+  })();
+
+  /* =====================================================
+     NAVBAR
+  ===================================================== */
+  (function () {
+    var annBar  = document.getElementById('ann-bar');
+    var annClose= document.getElementById('ann-close');
+    var navbar  = document.getElementById('navbar');
+    var burger  = document.getElementById('hamburger');
+    var mobMenu = document.getElementById('mobile-menu');
+    var ANN_H   = 44;
+    var annGone = false;
+
+    function dismissAnn() {
+      annBar.classList.add('gone');
+      annGone = true;
+      navbar.classList.add('no-ann');
+      mobMenu.style.top = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) + 'px';
+    }
+    annClose.addEventListener('click', dismissAnn);
+
+    function onScroll() {
+      navbar.classList.toggle('scrolled',   window.scrollY > 60);
+      navbar.classList.toggle('at-top',     window.scrollY <= 60);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    var navItems = document.querySelectorAll('.nav-item');
+    function closeAll(except) {
+      navItems.forEach(function(item) {
+        if (item === except) return;
+        item.classList.remove('open');
+        var btn = item.querySelector('[data-dropdown]');
+        if (btn) btn.setAttribute('aria-expanded','false');
+      });
+    }
+    navItems.forEach(function(item) {
+      var btn = item.querySelector('[data-dropdown]');
+      if (!btn) return;
+      item.addEventListener('mouseenter', function() { closeAll(item); item.classList.add('open'); btn.setAttribute('aria-expanded','true'); });
+      item.addEventListener('mouseleave', function() { item.classList.remove('open'); btn.setAttribute('aria-expanded','false'); });
+      btn.addEventListener('keydown', function(e) {
+        if (e.key==='Enter'||e.key===' ') {
+          e.preventDefault();
+          var o = item.classList.contains('open'); closeAll(null);
+          if (!o) { item.classList.add('open'); btn.setAttribute('aria-expanded','true'); var f=item.querySelector('.dropdown a'); if(f) f.focus(); }
+        }
+        if (e.key==='Escape') { item.classList.remove('open'); btn.setAttribute('aria-expanded','false'); btn.focus(); }
+      });
+    });
+    document.addEventListener('click', function(e) { if (!e.target.closest('.nav-item')) closeAll(null); });
+
+    burger.addEventListener('click', function() {
+      var open = mobMenu.classList.toggle('open');
+      burger.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      mobMenu.setAttribute('aria-hidden', String(!open));
+    });
+    document.querySelectorAll('.mob-link[data-mob]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var id=btn.getAttribute('data-mob'), sub=document.getElementById(id), item=btn.closest('.mob-item'), was=item.classList.contains('open');
+        document.querySelectorAll('.mob-item').forEach(function(i) {
+          i.classList.remove('open');
+          var s=i.querySelector('.mob-sub'); if(s) s.classList.remove('open');
+          var b=i.querySelector('.mob-link[data-mob]'); if(b) b.setAttribute('aria-expanded','false');
+        });
+        if (!was) { item.classList.add('open'); sub.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+      });
+    });
+    mobMenu.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        mobMenu.classList.remove('open'); burger.classList.remove('open');
+        burger.setAttribute('aria-expanded','false'); mobMenu.setAttribute('aria-hidden','true');
+      });
+    });
+  })();
+
+
+  /* =====================================================
+     CHATBOT
+  ===================================================== */
+  (function () {
+    var KB = {
+      website: 'https://artfieldinstitute.com',
+      address: 'Plot 2D Katalima Road, Naguru Hill, Kampala',
+      hours:   'Monday to Friday, 9 AM - 5 PM',
+      deadline:'August 31 (for the September intake)',
+      appFee:  'UGX 100,000 (non-refundable)',
+      tvet: 'Artfield Institute of Design is an approved institution under Uganda\'s <strong>Technical and Vocational Education and Training (TVET)</strong> framework.\n\nAll programmes are accredited by:\n✅ <strong>National Council for Higher Education (NCHE)</strong>\n✅ <strong>Directorate of Industrial Training (DIT)</strong>\n✅ <strong>Uganda Business &amp; Technical Examinations Board (UBTEB)</strong>',
+      diplomaPrograms: [
+        { name: 'Diploma in Visual Communication', desc: 'Communication principles, graphics, animation, illustration, typography, interactive web design, advertising and short film.' },
+        { name: 'Diploma in Interior Design', desc: 'Spatial design, materials, colours and lighting. Opens careers in design firms or entrepreneurship.' },
+        { name: 'Diploma in 3D Animation & Digital Media Design', desc: 'Basic to advanced 3D modelling, rigging, character and environment creation, texture mapping and digital media.' },
+        { name: 'Diploma in Graphic Design', desc: 'Planning and producing visual content; proficiency in Adobe Creative Suite.' },
+        { name: 'National Diploma in Architectural Visualisation', desc: '3D renderings, virtual walkthroughs, emerging technologies and architectural design fundamentals.' },
+      ],
+      certificatePrograms: [
+        { name: 'Certificate in Interior Design', desc: 'Practical interior design principles and business presentation skills.' },
+        { name: 'Certificate in Landscaping', desc: 'Planning, designing and managing open spaces.' },
+        { name: 'Certificate in Scriptwriting', desc: 'Story structure, character development, visual storytelling for film, series and theatre.' },
+        { name: 'Certificate in Motion Graphics & Broadcast Design', desc: 'Animation, broadcast graphics and motion design fundamentals.' },
+        { name: 'Certificate in Audio Production', desc: 'Music and audio production techniques for broadcast and digital media.' },
+        { name: 'Certificate in Multimedia & Interactive Design', desc: 'Digital media, interactive design and multimedia production.' },
+        { name: 'Certificate in Branding & Packaging Design', desc: 'Brand identity, packaging design and visual branding systems.' },
+        { name: 'Certificate in Product Design & Innovation', desc: 'Product concept development, prototyping and innovation methods.' },
+      ],
+      shortCourses: [
+        'Motion Graphics with After Effects','Adobe Photoshop','Photography','Cinematography',
+        '3D Max','SketchUp Pro','AutoCAD 2D & 3D','Autodesk Revit','ArchiCAD','Design Thinking',
+        'Digital Marketing','Social Media Marketing','Mobile Marketing','Events Management',
+        'Comic Illustration','Typography',
+      ],
+      alumni: [
+        'Sharon S. Mirembe — Marketer at DTB (Diploma in Visual Communication)',
+        'Blessing Charity Birungi — CEO, Selcuoth Interiors (Certificate in Interior Design)',
+        'Isaac Ndahura — CEO, Tribl Visual Communications (Diploma in Visual Communication)',
+        'Jemimah Atim — Lead Animator, Creatures Animation Studio (3D Animation, 2017)',
+        'Joshua Muhango — Animator & Character Designer (3D Animation, 2021)',
+      ],
+    };
+    var FORMSPREE_ID = 'maejnleq';
+
+    function saveLead(n,e,p) {
+      try { var ex=JSON.parse(localStorage.getItem('afid_leads')||'[]'); ex.push({name:n,email:e,phone:p,ts:new Date().toISOString()}); localStorage.setItem('afid_leads',JSON.stringify(ex)); } catch(err){}
+      fetch('https://formspree.io/f/'+FORMSPREE_ID,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:n,email:e,phone:p,_subject:'New AFID Lead: '+n,_replyto:e,message:'Name: '+n+'\nEmail: '+e+'\nPhone: '+p})}).catch(function(){});
+    }
+
+    var state='REG', visName='', visEmail='', visPhone='';
+    var widget=document.getElementById('af-chat-widget'), openBtn=document.getElementById('af-chat-btn');
+    var closeBtn=document.getElementById('af-close-btn'), clearBtn=document.getElementById('af-clear-btn');
+    var msgArea=document.getElementById('af-messages'), input=document.getElementById('af-input');
+    var sendBtn=document.getElementById('af-send-btn'), qrArea=document.getElementById('af-quick-replies');
+    var confirmBox=document.getElementById('af-confirm-clear'), confirmYes=document.getElementById('af-confirm-yes'), confirmNo=document.getElementById('af-confirm-no');
+    var regCard=document.getElementById('af-reg-card'), regName=document.getElementById('af-reg-name');
+    var regEmail=document.getElementById('af-reg-email'), regPhone=document.getElementById('af-reg-phone');
+    var regSubmit=document.getElementById('af-reg-submit');
+    var errName=document.getElementById('af-err-name'), errEmail=document.getElementById('af-err-email'), errPhone=document.getElementById('af-err-phone');
+    var inputBar=document.getElementById('af-input-bar-wrap');
+
+    openBtn.addEventListener('click', function(){ widget.classList.add('open'); setTimeout(function(){ (state==='REG'?regName:input).focus(); },300); });
+    closeBtn.addEventListener('click', function(){ widget.classList.remove('open'); });
+
+    regSubmit.addEventListener('click', handleReg);
+    [regName,regEmail,regPhone].forEach(function(f){ f.addEventListener('keydown',function(e){ if(e.key==='Enter') handleReg(); }); });
+
+    function handleReg() {
+      var valid=true;
+      var nv=regName.value.trim();
+      if(!nv){ errName.textContent='Please enter your name.'; regName.classList.add('af-invalid'); valid=false; }
+      else { errName.textContent=''; regName.classList.remove('af-invalid'); }
+      var ev=regEmail.value.trim().toLowerCase();
+      if(!validEmail(ev)){ errEmail.textContent='Please enter a valid email address.'; regEmail.classList.add('af-invalid'); valid=false; }
+      else { errEmail.textContent=''; regEmail.classList.remove('af-invalid'); }
+      var pv=regPhone.value.trim().replace(/\s+/g,'');
+      if(!validPhone(pv)){ errPhone.textContent='Please enter a valid contact number.'; regPhone.classList.add('af-invalid'); valid=false; }
+      else { errPhone.textContent=''; regPhone.classList.remove('af-invalid'); }
+      if(!valid) return;
+      visName=nv; visEmail=ev; visPhone=pv;
+      regSubmit.disabled=true; regSubmit.textContent='Starting...';
+      saveLead(visName,visEmail,visPhone);
+      regCard.classList.add('af-hidden'); inputBar.style.display='flex'; state='CHAT';
+      botReply('👋 Welcome, <strong>'+visName+'</strong>!\n\nI\'m the AFID Assistant for Artfield Institute of Design. Our admissions team will be in touch shortly. 🎨\n\nHow can I help you today?', 800);
+      setTimeout(function(){ setQR(['📚 All Courses','📝 How to Apply','📅 Intake Dates','💰 Fees','✅ TVET Accreditation','📍 Location','💼 Careers','🕐 Office Hours']); input.focus(); }, 1000);
+    }
+
+    clearBtn.addEventListener('click', function(){ confirmBox.classList.add('show'); });
+    confirmNo.addEventListener('click', function(){ confirmBox.classList.remove('show'); });
+    confirmYes.addEventListener('click', function(){
+      confirmBox.classList.remove('show'); msgArea.innerHTML=''; qrArea.innerHTML='';
+      state='REG'; visName=visEmail=visPhone='';
+      regCard.classList.remove('af-hidden'); regName.value=regEmail.value=regPhone.value='';
+      errName.textContent=errEmail.textContent=errPhone.textContent='';
+      regName.classList.remove('af-invalid'); regEmail.classList.remove('af-invalid'); regPhone.classList.remove('af-invalid');
+      regSubmit.disabled=false; regSubmit.textContent='Start Chatting'; inputBar.style.display='none';
+      setTimeout(function(){ regName.focus(); },200);
+    });
+
+    function addMsg(text, who) {
+      var wrap=document.createElement('div'); wrap.className='af-msg '+who;
+      var ava=document.createElement('div'); ava.className='af-mini-avatar';
+      if (who==='bot') {
+        var img=document.createElement('img'); img.src='../logo2.png'; img.alt='AFID';
+        ava.appendChild(img);
+      } else {
+        var init=document.createElement('span'); init.className='af-user-init';
+        init.textContent=visName ? visName[0].toUpperCase() : 'U';
+        ava.appendChild(init);
+      }
+      var bub=document.createElement('div'); bub.className='af-bubble';
+      bub.innerHTML=text.replace(/\n/g,'<br>');
+      wrap.appendChild(ava); wrap.appendChild(bub);
+      msgArea.appendChild(wrap); msgArea.scrollTop=msgArea.scrollHeight;
+    }
+    function showTyping(){
+      var w=document.createElement('div'); w.className='af-msg bot'; w.id='af-typing';
+      var a=document.createElement('div'); a.className='af-mini-avatar';
+      var img=document.createElement('img'); img.src='../logo2.png'; img.alt='AFID';
+      a.appendChild(img);
+      var b=document.createElement('div'); b.className='af-bubble';
+      b.innerHTML='<div class="af-typing"><span></span><span></span><span></span></div>';
+      w.appendChild(a); w.appendChild(b); msgArea.appendChild(w); msgArea.scrollTop=msgArea.scrollHeight;
+    }
+    function hideTyping(){ var el=document.getElementById('af-typing'); if(el) el.remove(); }
+    function botReply(text,delay){
+      delay=delay||900; showTyping();
+      return new Promise(function(res){ setTimeout(function(){ hideTyping(); addMsg(text,'bot'); res(); },delay); });
+    }
+    function setQR(labels){
+      qrArea.innerHTML='';
+      labels.forEach(function(l){ var btn=document.createElement('button'); btn.className='af-qr-btn'; btn.textContent=l; btn.addEventListener('click',function(){ handleInput(l, true); }); qrArea.appendChild(btn); });
+    }
+
+    function getAnswer(raw) {
+      var q=raw.toLowerCase();
+      var W=function(kws){ return kws.some(function(k){ return q.includes(k); }); };
+
+      if(W(['tvet','accredited','accreditation','nche','ubteb','dit','certified','recognised','recognized'])) return '✅ '+KB.tvet;
+
+      if(W(['courses','programmes','programs','what do you offer','all courses','study'])){
+        var d=KB.diplomaPrograms.map(function(p){ return '🎓 '+p.name; }).join('\n');
+        var c=KB.certificatePrograms.map(function(p){ return '📜 '+p.name; }).join('\n');
+        var s=KB.shortCourses.map(function(n){ return '⚡ '+n; }).join('\n');
+        return '🎨 Here is the full range of programmes at Artfield:\n\n<strong>Diploma Programmes (2 years)</strong>\n'+d+'\n\n<strong>Certificate Programmes (2 years)</strong>\n'+c+'\n\n<strong>Short Courses (4 months)</strong>\n'+s;
+      }
+      if(W(['diploma'])) return '🎓 Our <strong>Diploma Programmes</strong> run for 2 years (Mon–Fri):\n\n'+KB.diplomaPrograms.map(function(p){ return '▸ <strong>'+p.name+'</strong>\n  '+p.desc; }).join('\n\n');
+      if(W(['certificate'])) return '📜 Our <strong>Certificate Programmes</strong> run for 2 years:\n\n'+KB.certificatePrograms.map(function(p){ return '▸ <strong>'+p.name+'</strong>\n  '+p.desc; }).join('\n\n');
+      if(W(['short course','short courses'])) return '⚡ Our <strong>Short Courses</strong> run for 4 months:\n\n'+KB.shortCourses.map(function(n){ return '▸ '+n; }).join('\n');
+
+      for(var i=0;i<KB.diplomaPrograms.length+KB.certificatePrograms.length;i++){
+        var all=KB.diplomaPrograms.concat(KB.certificatePrograms), p=all[i];
+        if(q.includes(p.name.toLowerCase())) return '📖 <strong>'+p.name+'</strong>\n\n'+p.desc;
+      }
+      if(W(['interior','space','room','furniture','decor'])) return '🏠 <strong>Diploma in Interior Design</strong>\n\n'+KB.diplomaPrograms[1].desc+'\n\nWe also offer a <strong>Certificate in Interior Design</strong> and a <strong>Certificate in Landscaping</strong>.';
+      if(W(['animation','3d','rigging','modelling','modeling'])) return '🎬 <strong>Diploma in 3D Animation & Digital Media Design</strong>\n\n'+KB.diplomaPrograms[2].desc;
+      if(W(['graphic','photoshop','illustrator','indesign','adobe'])) return '✏️ <strong>Diploma in Graphic Design</strong>\n\n'+KB.diplomaPrograms[3].desc;
+      if(W(['visual communication','advertising'])) return '📢 <strong>Diploma in Visual Communication</strong>\n\n'+KB.diplomaPrograms[0].desc;
+      if(W(['architecture','architectural','revit','autocad','archicad','sketchup'])) return '🏗️ <strong>National Diploma in Architectural Visualisation</strong>\n\n'+KB.diplomaPrograms[4].desc;
+      if(W(['photography','cinematography','film','video'])) return '📷 Photography and 🎬 Cinematography are both available as <strong>short courses</strong>.\n\nFor a broader digital path, the <strong>Diploma in 3D Animation</strong> covers film and digital storytelling.';
+      if(W(['audio','music','sound','recording'])) return '🎧 <strong>Certificate in Audio Production</strong>\n\n'+KB.certificatePrograms[4].desc;
+      if(W(['marketing','digital marketing','social media','branding'])) return '📣 Marketing and branding courses:\n\n▸ Certificate in Branding & Packaging Design\n▸ Short Course: Digital Marketing\n▸ Short Course: Social Media Marketing\n▸ Short Course: Mobile Marketing';
+      if(W(['apply','application','enrol','enroll','join','register'])) return '📝 Applying to Artfield:\n\n1️⃣ Book a call at <a href="'+KB.website+'/apply-today/" target="_blank">artfieldinstitute.com/apply-today</a>\n2️⃣ Complete the application form\n3️⃣ Submit academic transcripts and passport photos\n4️⃣ Pay the application fee: <strong>'+KB.appFee+'</strong>\n\nOur team guides you through the rest. 😊';
+      if(W(['requirements','entry','what do i need'])) return '📋 <strong>Admission Requirements:</strong>\n\n✔️ Completed application form\n✔️ Academic transcripts\n✔️ Passport-size photos\n✔️ Application fee: <strong>'+KB.appFee+'</strong>';
+      if(W(['fees','fee','cost','tuition','how much','payment'])) return '💰 Application fee: <strong>'+KB.appFee+'</strong>.\n\nTuition varies by programme. <a href="'+KB.website+'/apply-today/" target="_blank">📞 Book a call</a> for a full breakdown.';
+      if(W(['intake','intakes','when','start','deadline','january','may','september'])) return '📅 Artfield has <strong>3 intakes per year</strong>:\n\n🗓️ January\n🗓️ May (currently open!)\n🗓️ September\n\nSeptember deadline: <strong>'+KB.deadline+'</strong>\n\n<a href="'+KB.website+'/apply-today/" target="_blank">Apply today →</a>';
+      if(W(['duration','how long','years','months','part time','full time'])) return '⏱️ Programme durations:\n\n🎓 Diplomas & Certificates: <strong>2 years</strong> (full-time, Mon–Fri)\n⚡ Short Courses: <strong>4 months</strong>';
+      if(W(['online','hybrid','distance','remote'])) return '💻 Online and hybrid options are <strong>currently under review</strong>.\n\nVisit <a href="'+KB.website+'" target="_blank">artfieldinstitute.com</a> for updates.';
+      if(W(['accommodation','hostel','housing','boarding'])) return '🏠 Artfield does not provide on-campus accommodation. Contact the <strong>Dean of Students Office</strong> for nearby hostel recommendations.';
+      if(W(['location','where','address','map','kampala','naguru','directions'])) return '📍 <strong>Artfield Institute of Design</strong>\n'+KB.address+'\n\n<a href="'+KB.website+'/contact/" target="_blank">View on map →</a>';
+      if(W(['hours','office hours','working hours','when are you open'])) return '🕐 <strong>Office Hours:</strong>\n'+KB.hours+'\n\n<a href="'+KB.website+'/apply-today/" target="_blank">📞 Book a call with admissions</a>';
+      if(W(['contact','email','phone','call','reach','get in touch'])) return '📬 <strong>Get in Touch:</strong>\n\n📍 '+KB.address+'\n🕐 '+KB.hours+'\n🌐 <a href="'+KB.website+'" target="_blank">artfieldinstitute.com</a>';
+      if(W(['facilities','studio','lab','campus','library'])) return '🏛️ <strong>Campus Facilities:</strong>\n\nState-of-the-art studios, computer labs, an Interior Design workshop, a library and collaborative workspaces. ✨';
+      if(W(['career','job','internship','employment','placement'])) return '💼 <strong>Career Services:</strong>\n\n🤝 Internship placement\n📄 CV workshops\n🎯 Career counselling\n🌐 Industry networking';
+      if(W(['alumni','graduates','past students','success'])) return '🌟 Our graduates are thriving!\n\n'+KB.alumni.map(function(a){ return '▸ '+a; }).join('\n')+'\n\n<a href="'+KB.website+'/alumni/" target="_blank">More alumni stories →</a>';
+      if(W(['scholarship','financial aid','bursary'])) return '🏅 Artfield offers scholarships and financial aid. Check <a href="'+KB.website+'" target="_blank">artfieldinstitute.com</a> regularly for active opportunities.';
+      if(W(['about','who are you','what is artfield','history','mission'])) return '🎨 I\'m the <strong>AFID Assistant</strong> for <strong>Artfield Institute of Design</strong> — Uganda\'s leading creative design institution in Kampala. All programmes are TVET-accredited. ✅\n\n🌐 <a href="'+KB.website+'" target="_blank">artfieldinstitute.com</a>';
+      if(W(['hi','hello','hey','good morning','good afternoon'])) return '👋 Hello'+(visName?', <strong>'+visName+'</strong>':'')+' ! How can I help you today? 😊';
+      if(W(['how are you','whats up',"what's up"])) return '😊 Doing great, thank you'+(visName?', <strong>'+visName+'</strong>':'')+' ! What would you like to know about Artfield?';
+      if(W(['thank','thanks','thank you'])) return '🙏 You\'re welcome'+(visName?', <strong>'+visName+'</strong>':'')+' ! Anything else I can help with?';
+      if(W(['bye','goodbye','see you'])) return '👋 Goodbye'+(visName?', <strong>'+visName+'</strong>':'')+' ! Hope to see you at Artfield soon. 🎨';
+      var fb=['🤔 I\'m not sure about that one. Try asking about our courses, admissions, fees or campus.','😊 That\'s a bit outside what I know. I\'m best at questions about Artfield\'s programmes and campus life.','💡 Ask me about our courses, fees, intake dates, location or how to apply.'];
+      return fb[Math.floor(Math.random()*fb.length)];
+    }
+
+    function handleInput(text, fromQuickReply){
+      if(!text.trim()) return;
+      qrArea.innerHTML=''; addMsg(text,'user'); input.value='';
+      if(state!=='CHAT') return;
+      botReply(getAnswer(text),800).then(function(){
+        if(!fromQuickReply){
+          setQR(['📚 All Courses','📝 How to Apply','📅 Intake Dates','💰 Fees','✅ TVET Accreditation','📍 Location','💼 Careers','📬 Contact']);
+        }
+      });
+    }
+
+    sendBtn.addEventListener('click', function(){ handleInput(input.value); });
+    input.addEventListener('keydown', function(e){ if(e.key==='Enter') handleInput(input.value); });
+
+    function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1).toLowerCase(); }
+    function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+    function validPhone(p){ return /^[0-9+\-\s]{7,15}$/.test(p)&&p.replace(/\D/g,'').length>=7; }
+
+  })();
+  </script>
+
+</body>
+</html>
